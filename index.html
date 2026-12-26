@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>お仕事ギルドクエスト</title>
+<style>
+  :root {
+    --bg-dark: #20130b;
+    --bg-panel: #2e1a0e;
+    --border-wood: #633f20;
+    --border-wood-light: #8a5a32;
+    --gold: #d9a743;
+    --gold-light: #f2cf78;
+    --ink: #2b180d;
+    --ink-muted: #5e412f;
+    --stamp-red: #b83227;
+    --rank-e: #5a626a;
+    --rank-d: #1d4ed8;
+    --rank-c: #0f766e;
+    --rank-b: #b45309;
+    --rank-a: #b91c1c;
+    --rank-s: #6d28d9;
+    --parchment-bg: radial-gradient(circle, #f3dfbc 15%, #dfc394 65%, #cfa971 100%);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg-dark); color: var(--ink); line-height: 1.5;
+  }
+  .app-shell {
+    max-width: 480px; margin: 0 auto; min-height: 100vh;
+    background: #1c1008; display: flex; flex-direction: column; padding-bottom: 24px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.8);
+  }
+
+  /* Header */
+  .guild-header {
+    background: linear-gradient(180deg, #382113 0%, #221208 100%);
+    color: #fcf4e8; padding: 14px; border-bottom: 3px solid var(--gold);
+    position: sticky; top: 0; z-index: 40;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; }
+  .guild-emblem {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold-light), #8a5a15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #1c1008; font-weight: 900; border: 2px solid #fff3c4;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  }
+  .header-title { margin: 0; font-size: 1.15rem; font-weight: 900; color: #fff6df; text-shadow: 1px 1px 2px #000; }
+  .header-sub { font-size: 0.72rem; color: #d8c3a0; text-shadow: 1px 1px 1px #000; }
+  .header-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .h-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(246,235,212,0.12); border: 1px solid rgba(217,167,67,0.55);
+    color: #fae8be; border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+  }
+  .h-pill:active { background: rgba(217,167,67,0.3); }
+
+  /* テスト公開中バナー */
+  .beta-banner {
+    margin: 10px 12px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(217, 167, 67, 0.75);
+    background: rgba(66, 38, 17, 0.92);
+    color: #fae8be;
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .beta-banner strong { color: var(--gold-light); }
+
+  /* 羊皮紙テクスチャパネル */
+  .parchment-panel {
+    position: relative;
+    background: var(--parchment-bg);
+    border: 2px solid var(--border-wood);
+    border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+    box-shadow:
+      inset 0 0 25px rgba(105, 73, 41, 0.45),
+      0 4px 10px rgba(0,0,0,0.4),
+      inset 0 0 0 1px rgba(255, 235, 195, 0.3);
+    background-image:
+      radial-gradient(circle at 30% 20%, rgba(139, 94, 43, 0.12) 0%, transparent 60%),
+      radial-gradient(circle at 80% 70%, rgba(115, 74, 30, 0.15) 0%, transparent 50%),
+      var(--parchment-bg);
+    color: var(--ink);
+  }
+  .parchment-panel::after {
+    content: ""; position: absolute; inset: 2px;
+    border: 1px dashed rgba(115, 74, 30, 0.25);
+    pointer-events: none; border-radius: 10px;
+  }
+
+  /* 受付嬢バー */
+  .receptionist-bar {
+    margin: 12px 12px 0; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .recep-avatar-box {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 2.5px solid var(--gold); background: #fdf5e8;
+    overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .recep-avatar-box img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%;
+  }
+  .recep-bubble { flex: 1; min-width: 0; }
+  .recep-name { font-size: 0.8rem; font-weight: 900; color: #5a3115; margin-bottom: 2px; }
+  .recep-body { font-size: 0.78rem; line-height: 1.45; color: #2b180d; }
+
+  /* ナビゲーション（ギルド受付嬢の下・2段構成） */
+  .bottom-nav {
+    position: sticky; top: 110px; z-index: 35;
+    width: calc(100% - 24px); margin: 10px 12px 4px;
+    background: #221208; border: 2px solid var(--gold); border-radius: 12px;
+    display: flex; flex-direction: column; gap: 4px; padding: 6px 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+  .nav-row { display: grid; gap: 4px; }
+  .nav-row-3 { grid-template-columns: repeat(3, 1fr); }
+  .nav-row-2 {
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px dashed rgba(217, 167, 67, 0.35);
+    padding-top: 4px;
+  }
+  .nav-btn {
+    background: transparent; border: 1px solid transparent; color: #cbb592;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 800; cursor: pointer; padding: 6px 4px;
+    border-radius: 8px;
+  }
+  .nav-btn.active {
+    color: var(--gold-light);
+    background: rgba(217, 167, 67, 0.14);
+    border-color: rgba(217, 167, 67, 0.45);
+  }
+  .nav-count {
+    font-size: 0.68rem; background: #7c2d12; color: #fff;
+    padding: 1px 6px; border-radius: 999px; font-weight: 900;
+  }
+
+  /* Views */
+  .view-section { display: none; padding: 12px; }
+  .view-section.active { display: block; }
+  #stampSection, #ticketSection, #bountySection, #cloudSyncSection { scroll-margin-top: 220px; }
+
+  /* フィルター */
+  .filter-box {
+    background: var(--bg-panel); border: 1.5px solid #4a2d18; border-radius: 12px;
+    padding: 10px; margin-bottom: 12px; color: #f6ebd4;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  }
+  .filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .filter-row:last-child { margin-bottom: 0; }
+  .filter-label { font-size: 0.75rem; font-weight: 700; color: #e8d2ac; }
+  .chip-btn {
+    background: #462a17; color: #f2e4c7; border: 1px solid #704728;
+    border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .chip-btn.active { background: var(--gold); color: #1c1008; border-color: #fff0c2; }
+  .area-select {
+    flex: 1; min-width: 140px; background: #fdf5e6; color: var(--ink);
+    border: 1.5px solid #734827; border-radius: 8px; padding: 6px 8px; font-size: 0.8rem; font-weight: 700;
+  }
+  .area-kw-input {
+    flex: 1; min-width: 130px; background: #fdf5e6; color: var(--ink);
+    border: 1.5px solid #734827; border-radius: 8px; padding: 6px 8px; font-size: 0.8rem; font-family: inherit;
+  }
+
+  /* クエストカード */
+  .quest-list { display: flex; flex-direction: column; gap: 12px; }
+  .quest-card {
+    position: relative; overflow: hidden;
+    background: var(--parchment-bg);
+    border: 2px solid var(--border-wood); border-radius: 14px; padding: 12px; cursor: pointer;
+    box-shadow:
+      inset 0 0 20px rgba(115, 74, 30, 0.4),
+      0 4px 10px rgba(0,0,0,0.4);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(139, 94, 43, 0.12) 0%, transparent 60%),
+      radial-gradient(circle at 90% 80%, rgba(115, 74, 30, 0.15) 0%, transparent 50%),
+      var(--parchment-bg);
+  }
+  .quest-card::after {
+    content: ""; position: absolute; inset: 2px;
+    border: 1px dashed rgba(115, 74, 30, 0.25);
+    pointer-events: none; border-radius: 12px;
+  }
+  .quest-card.is-cleared { filter: saturate(0.65) brightness(0.9); opacity: 0.85; }
+  .quest-card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .rank-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; color: #fff; font-size: 0.7rem; font-weight: 900; }
+  .rank-E { background: var(--rank-e); } .rank-D { background: var(--rank-d); } .rank-C { background: var(--rank-c); }
+  .rank-B { background: var(--rank-b); } .rank-A { background: var(--rank-a); } .rank-S { background: var(--rank-s); }
+  .area-tag {
+    background: rgba(115, 74, 30, 0.12); color: #3d2210; border: 1px solid rgba(115, 74, 30, 0.3);
+    border-radius: 999px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700;
+  }
+  .demo-tag {
+    background: rgba(91, 33, 182, 0.12); color: #5b21b6; border: 1px solid rgba(91, 33, 182, 0.35);
+    border-radius: 999px; padding: 2px 7px; font-size: 0.66rem; font-weight: 800;
+  }
+  .status-tag { margin-left: auto; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .status-open { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+  .status-accepted { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .status-cleared { background: #e5e7eb; color: #4b5563; border: 1px solid #d1d5db; }
+  .quest-title { margin: 0 0 6px; font-size: 0.96rem; font-weight: 900; color: #231206; }
+  .quest-meta {
+    background: rgba(255,255,255,0.45); border: 1px solid rgba(115, 74, 30, 0.2);
+    border-radius: 8px; padding: 5px 8px; font-size: 0.75rem; font-weight: 700; color: #4d311d; margin-bottom: 6px;
+  }
+  .quest-desc {
+    font-size: 0.8rem; color: #3d2616; margin: 0 0 8px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .quest-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px dashed rgba(115, 74, 30, 0.35); padding-top: 6px; font-size: 0.78rem; font-weight: 800;
+  }
+  .quest-reward { font-size: 1rem; color: #7c2d12; font-weight: 900; }
+  .gp-tag {
+    display: inline-block; font-size: 0.7rem; font-weight: 800;
+    color: #5a3115; background: rgba(217,167,67,0.22);
+    border: 1px solid rgba(180,83,9,0.35); border-radius: 6px;
+    padding: 1px 6px; margin-left: 4px;
+  }
+
+  /* CLEAR スタンプ */
+  .clear-stamp-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 5;
+  }
+  .clear-stamp-mark {
+    border: 5px double rgba(184,50,39,0.85); color: rgba(184,50,39,0.88);
+    font-size: 2.8rem; font-weight: 900; letter-spacing: 0.14em; padding: 4px 20px; border-radius: 12px;
+    transform: rotate(-14deg); background: rgba(255, 246, 235, 0.35); line-height: 1.05; text-align: center;
+    box-shadow: 0 0 8px rgba(184,50,39,0.25);
+  }
+  .clear-stamp-sub {
+    display: block; font-size: 0.72rem; letter-spacing: 0.28em;
+    border-top: 1.5px solid rgba(184,50,39,0.65); margin-top: 2px; padding-top: 2px;
+  }
+
+  /* フォーム要素 */
+  .panel-title { margin: 0 0 8px; font-size: 0.98rem; font-weight: 900; color: #2b180d; display: flex; align-items: center; gap: 6px; }
+  .form-group { margin-bottom: 10px; }
+  .form-label { display: block; font-size: 0.78rem; font-weight: 800; margin-bottom: 4px; color: #3d2312; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 8px 10px; border: 1.5px solid #8c5d35; border-radius: 8px;
+    background: #fffdf9; color: var(--ink); font-size: 0.88rem; font-family: inherit;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .form-textarea { min-height: 82px; resize: vertical; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
+  .hint-text { font-size: 0.72rem; color: #5e412f; margin-top: 3px; }
+  .auto-rank-box {
+    background: #dfc196; border: 1.5px solid #734827; border-radius: 10px;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 0.8rem; font-weight: 800; margin-bottom: 10px;
+  }
+
+  /* ギルドポイント・称号ボックス */
+  .adv-title-box {
+    background: linear-gradient(135deg, rgba(255,248,230,0.85), rgba(223,193,150,0.75));
+    border: 2px solid var(--gold); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .adv-title-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .adv-title-name { font-size: 0.96rem; font-weight: 900; color: #2b180d; }
+  .adv-gp-num { font-size: 0.88rem; font-weight: 900; color: #7c2d12; }
+  .gp-bar-bg {
+    width: 100%; height: 10px; background: rgba(99,63,32,0.22);
+    border-radius: 999px; overflow: hidden; margin-top: 6px;
+  }
+  .gp-bar-fill { height: 100%; background: linear-gradient(90deg, #d9a743, #b45309); border-radius: 999px; transition: width 0.3s ease; }
+  .gp-next-text { font-size: 0.72rem; font-weight: 700; color: #5e412f; margin-top: 4px; text-align: right; }
+
+  /* クラウド同期カード */
+  .sync-status-box {
+    background: rgba(255,252,245,0.7); border: 1.5px solid rgba(115,74,30,0.35);
+    border-radius: 10px; padding: 8px 10px; font-size: 0.75rem; font-weight: 700; color: #3d2312;
+    margin-bottom: 10px;
+  }
+  .sync-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* バウンティ履歴（獲得報酬集計） */
+  .bounty-flag-row {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,252,245,0.65); border: 1px solid rgba(115,74,30,0.35);
+    border-radius: 8px; padding: 7px 10px; margin: 6px 0 8px;
+    font-size: 0.76rem; font-weight: 800; color: #2b180d; cursor: pointer;
+  }
+  .bounty-summary-box {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, rgba(255,248,230,0.9), rgba(223,193,150,0.8));
+    border: 2px solid var(--gold); border-radius: 10px;
+    padding: 10px 12px; margin: 8px 0;
+  }
+  .bounty-total-label { font-size: 0.72rem; font-weight: 800; color: #5a3115; }
+  .bounty-total-amount { font-size: 1.25rem; font-weight: 900; color: #7c2d12; }
+  .bounty-count-badge {
+    font-size: 0.76rem; font-weight: 900; color: #2b180d;
+    background: rgba(217,167,67,0.28); border: 1px solid rgba(180,83,9,0.4);
+    border-radius: 999px; padding: 3px 10px;
+  }
+  .bounty-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .bounty-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .bounty-item {
+    background: rgba(255,252,245,0.68); border: 1px solid rgba(115,74,30,0.3);
+    border-radius: 8px; padding: 8px 10px; font-size: 0.76rem;
+  }
+  .bounty-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .bounty-item-title { font-weight: 900; color: #231206; margin-bottom: 2px; }
+  .bounty-item-meta { display: flex; justify-content: space-between; color: #5e412f; font-size: 0.71rem; font-weight: 700; }
+  .bounty-reward { font-weight: 900; color: #7c2d12; font-size: 0.86rem; }
+
+  /* ボタン */
+  .btn-gold {
+    background: linear-gradient(180deg, #f2cf78 0%, #c8942a 100%); color: #1c1008;
+    border: 1.5px solid #6e4f12; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; font-weight: 900; cursor: pointer; width: 100%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .btn-gold:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+  .btn-secondary {
+    background: #dfccaa; color: #3b2919; border: 1.5px solid #7a5433;
+    border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-success {
+    background: linear-gradient(180deg, #3b8d5e 0%, #245e3c 100%); color: #fff;
+    border: 1.5px solid #163d26; border-radius: 10px; padding: 9px 14px; font-size: 0.85rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .ticket-buy-btn:disabled,
+  .btn-gold:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+  .file-hidden { display: none; }
+  .file-btn {
+    display: inline-flex; align-items: center; gap: 6px; background: #4a2d18; color: #fcf4e8;
+    border: 1.5px solid #7a4f2b; border-radius: 8px; padding: 7px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  .preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; border: 1.5px solid var(--border-wood); margin-top: 6px; display: block; object-fit: contain; }
+
+  /* チケット */
+  .ticket-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .ticket-card {
+    background: rgba(255, 252, 245, 0.5); border: 1.5px solid #996e47; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 4px;
+    box-shadow: inset 0 0 10px rgba(115, 74, 30, 0.15);
+  }
+  .ticket-card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.82rem; }
+  .ticket-count { font-size: 1.05rem; color: #7c2d12; }
+  .ticket-meta { font-size: 0.68rem; color: #5e412f; }
+  .ticket-buy-btn {
+    background: #f2cf78; color: #1c1008; border: 1px solid #8c6216; border-radius: 7px; padding: 5px 6px; font-size: 0.72rem; font-weight: 900; cursor: pointer;
+  }
+
+  /* スタンプ帳 */
+  .stamp-summary {
+    display: flex; justify-content: space-between; background: #dfc196; border: 1px solid #734827;
+    border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+  }
+  .stamp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
+  .stamp-cell {
+    aspect-ratio: 1 / 1; border-radius: 8px; border: 1px dashed #8c5d35; background: rgba(255, 252, 245, 0.6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 800; color: #6e4624; position: relative;
+    box-shadow: inset 0 0 6px rgba(115, 74, 30, 0.1);
+  }
+  .stamp-cell.filled { border: 1.5px solid var(--stamp-red); background: #fff1f0; color: var(--stamp-red); }
+  .stamp-cell.filled::after { content: "済"; position: absolute; font-size: 0.9rem; font-weight: 900; color: rgba(184,50,39,0.85); transform: rotate(-10deg); }
+  .stamp-cell.milestone { border-style: solid; border-color: #b45309; background: #fef4e2; }
+  .stamp-cell.milestone .m-label { font-size: 0.54rem; font-weight: 900; color: #7c2d12; line-height: 1; }
+  .stamp-cell.filled .num, .stamp-cell.filled .m-label { opacity: 0.25; }
+  .reward-queue-box { background: #fffbeb; border: 1.5px solid #d97706; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .reward-queue-title { font-size: 0.78rem; font-weight: 900; color: #92400e; margin-bottom: 6px; }
+  .reward-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px dashed #e5c07b; font-size: 0.78rem; font-weight: 800; }
+  .reward-item:first-of-type { border-top: none; }
+
+  /* フッター */
+  .guild-footer {
+    margin: 16px 12px 10px; padding: 14px 12px; background: #1a0d06; border: 1px solid #4a2812;
+    border-radius: 12px; color: #cbb592; font-size: 0.72rem; text-align: center;
+  }
+  .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
+  .footer-link-btn {
+    background: rgba(246,235,212,0.08); color: #ecd8b3; border: 1px solid rgba(217,167,67,0.35); border-radius: 6px; padding: 4px 8px; font-size: 0.7rem; cursor: pointer;
+  }
+  .footer-warn { font-size: 0.67rem; color: #d6a47e; margin: 6px 0; }
+  .footer-copy { font-size: 0.7rem; color: #a8906e; margin-top: 6px; }
+
+  /* モーダル */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--parchment-bg); border: 2.5px solid var(--border-wood); border-radius: 14px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 14px;
+    box-shadow: inset 0 0 25px rgba(115, 74, 30, 0.45), 0 8px 24px rgba(0,0,0,0.6);
+    background-image:
+      radial-gradient(circle at 50% 10%, rgba(139, 94, 43, 0.12) 0%, transparent 70%),
+      var(--parchment-bg);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #8c5d35; padding-bottom: 8px; margin-bottom: 10px; }
+  .modal-title { margin: 0; font-size: 1rem; font-weight: 900; color: #2b180d; }
+  .modal-close { background: #dfccaa; border: 1px solid #7a5433; border-radius: 8px; width: 30px; height: 30px; font-weight: 900; cursor: pointer; }
+  .tab-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tab-btn { background: #dfccaa; border: 1px solid #7a5433; border-radius: 8px; padding: 5px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+  .tab-btn.active { background: #3a2110; color: #fcf4e8; border-color: var(--gold); }
+  .legal-body { font-size: 0.76rem; line-height: 1.6; color: #2b180d; }
+  .legal-body h4 { margin: 10px 0 3px; font-size: 0.8rem; color: #5a3115; border-left: 3px solid var(--gold); padding-left: 6px; }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 6px; }
+  .price-table th, .price-table td { border: 1px solid #8c5d35; padding: 5px 6px; text-align: center; }
+  .price-table th { background: #dfccaa; font-weight: 900; }
+
+  /* 印刷用バウンティ明細書シート（画面では非表示） */
+  .print-sheet { display: none; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+  .print-table th, .print-table td { border: 1px solid #444; padding: 5px 6px; text-align: left; }
+  .print-table th { background: #f3f4f6; font-weight: 700; }
+  .print-num { text-align: right !important; white-space: nowrap; }
+
+  /* トースト */
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #221208; color: #fae8be;
+    border: 1.5px solid var(--gold); padding: 9px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; z-index: 200; display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .toast.show { display: block; }
+  .verify-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+  .verify-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+  .verify-wait { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .verify-ng { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  @media (min-width: 768px) {
+    .app-shell { max-width: 920px; padding-bottom: 36px; }
+    .guild-header { padding: 16px 20px; }
+    .beta-banner { margin: 12px 20px 0; font-size: 0.78rem; }
+    .receptionist-bar, .view-section, .guild-footer { padding-left: 20px; padding-right: 20px; }
+    .receptionist-bar { margin: 16px 20px 0; align-items: center; }
+    .recep-avatar-box { width: 76px; height: 76px; }
+    .bottom-nav { width: calc(100% - 40px); margin: 14px 20px 4px; padding: 8px 12px; }
+    .nav-btn { font-size: 0.85rem; padding: 8px 10px; }
+    .filter-box {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 16px; padding: 12px 14px;
+    }
+    .filter-row { margin-bottom: 0; }
+    .quest-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    .quest-card { display: flex; flex-direction: column; }
+    .quest-footer { margin-top: auto; }
+    .ticket-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .stamp-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+    .modal-box { max-width: 640px; padding: 20px; }
+  }
+
+  @media (min-width: 1024px) {
+    .app-shell {
+      max-width: 1040px; margin: 16px auto; min-height: calc(100vh - 32px);
+      border: 2px solid #4a2d18; border-radius: 18px; overflow: clip;
+    }
+    .guild-footer { margin: 20px 20px 12px; }
+  }
+
+  @media print {
+    html, body { background: #fff !important; color: #111 !important; }
+    .app-shell, .modal-backdrop, .toast { display: none !important; }
+    .print-sheet {
+      display: block !important;
+      padding: 16px 20px;
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      color: #111;
+    }
+    .print-head { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; }
+    .print-title { font-size: 18px; font-weight: 900; margin: 0 0 4px; }
+    .print-meta { font-size: 11px; color: #333; display: flex; flex-wrap: wrap; gap: 12px; }
+    .print-summary { display: flex; gap: 20px; margin: 10px 0 14px; font-size: 12px; font-weight: 700; }
+    .print-note { margin-top: 12px; font-size: 10px; color: #555; line-height: 1.5; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="guild-header">
+    <div class="header-top">
+      <div class="guild-emblem">🛡️</div>
+      <div>
+        <h1 class="header-title">お仕事ギルドクエスト</h1>
+        <div class="header-sub">運営: narumi ／ お仕事＆代行マッチング</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <button type="button" class="h-pill" id="headerTicketBtn">🎟️ 合計 <span id="headerTotalTickets">2</span>枚</button>
+      <button type="button" class="h-pill" id="headerStampBtn">💮 スタンプ <span id="headerStampCount">0</span>/48</button>
+      <button type="button" class="h-pill" id="headerLegalBtn">📜 規約・法務・料金</button>
+    </div>
+  </header>
+
+  <!-- テスト公開中バナー -->
+  <div class="beta-banner" role="note">
+    <strong>🧪 テスト公開（デモ版）</strong>：入力内容・書類名・パス残高・GPはこの端末のブラウザ内（localStorage）で動作し、Firebase設定時はニックネーム＋パスワードでクラウド同期できます。本物の本人確認書類は添付しないでください。
+  </div>
+
+  <!-- 受付嬢バー -->
+  <div class="parchment-panel receptionist-bar">
+    <div class="recep-avatar-box">
+      <img id="recepAvatarImg" src="./recep.png" alt="ギルド受付嬢" onerror="this.style.display='none';">
+    </div>
+    <div class="recep-bubble">
+      <div class="recep-name">ギルド受付嬢</div>
+      <div id="recepMessage" class="recep-body">いらっしゃいませ。お仕事ギルドクエストへようこそ。気になるご依頼があれば、ゆっくりご覧になってくださいね。</div>
+    </div>
+  </div>
+
+  <!-- メインナビ（ギルド受付嬢の下・2段構成） -->
+  <nav class="bottom-nav">
+    <div class="nav-row nav-row-3">
+      <button type="button" class="nav-btn active" data-view="viewBoard">📋 クエストボード</button>
+      <button type="button" class="nav-btn" data-view="viewPost">➕ クエスト発注</button>
+      <button type="button" class="nav-btn" data-view="viewProfile">🪪 冒険者カード</button>
+    </div>
+    <div class="nav-row nav-row-2">
+      <button type="button" class="nav-btn" data-view="viewAccepted">⚔️ 受注中クエスト <span id="navAcceptedCount" class="nav-count" style="display:none;">0</span></button>
+      <button type="button" class="nav-btn" data-view="viewPosted">📜 発注中クエスト <span id="navPostedCount" class="nav-count" style="display:none;">0</span></button>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: BOARD -->
+  <section id="viewBoard" class="view-section active">
+    <div class="filter-box">
+      <div class="filter-row">
+        <span class="filter-label">難易度：</span>
+        <button type="button" class="chip-btn active" data-rank="ALL">すべて</button>
+        <button type="button" class="chip-btn" data-rank="E">E</button>
+        <button type="button" class="chip-btn" data-rank="D">D</button>
+        <button type="button" class="chip-btn" data-rank="C">C</button>
+        <button type="button" class="chip-btn" data-rank="B">B</button>
+        <button type="button" class="chip-btn" data-rank="A">A</button>
+        <button type="button" class="chip-btn" data-rank="S">S</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">エリア：</span>
+        <select id="filterPref" class="area-select"></select>
+        <input id="filterAreaKeyword" type="text" class="area-kw-input" placeholder="市区町村・駅名など">
+      </div>
+    </div>
+    <div id="questList" class="quest-list"></div>
+  </section>
+
+  <!-- VIEW: ACCEPTED QUESTS (受注中) -->
+  <section id="viewAccepted" class="view-section">
+    <div class="parchment-panel" style="margin-bottom:10px;">
+      <h2 class="panel-title" style="margin-bottom:2px;">⚔️ 受注中クエスト</h2>
+      <div class="hint-text">あなたが現在受けている（対応中の）クエスト一覧です。タップすると詳細・完了報告ができます。</div>
+    </div>
+    <div id="acceptedQuestList" class="quest-list"></div>
+  </section>
+
+  <!-- VIEW: POSTED QUESTS (発注中) -->
+  <section id="viewPosted" class="view-section">
+    <div class="parchment-panel" style="margin-bottom:10px;">
+      <h2 class="panel-title" style="margin-bottom:2px;">📜 発注中クエスト</h2>
+      <div class="hint-text">あなたのアカウントで発注し、現在「募集中」または「対応中」のクエスト一覧です。</div>
+    </div>
+    <div id="postedQuestList" class="quest-list"></div>
+  </section>
+
+  <!-- VIEW 2: POST QUEST -->
+  <section id="viewPost" class="view-section">
+    <div class="parchment-panel">
+      <h2 class="panel-title">📝 クエスト発注（依頼投稿）</h2>
+      <div id="postVerifyNotice" style="margin-bottom:10px;"></div>
+      <form id="postQuestForm">
+        <div class="form-group">
+          <label class="form-label" for="qTitle">クエストタイトル *</label>
+          <input type="text" id="qTitle" class="form-input" placeholder="例：カフェのメニュー表の誤字チェック" required maxlength="60">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="qPref">都道府県・区分 *</label>
+            <select id="qPref" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qCityDetail">市区町村・詳細エリア（任意）</label>
+            <input type="text" id="qCityDetail" class="form-input" placeholder="例：名古屋市緑区 / 渋谷駅周辺" maxlength="40">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="qDate">希望日 *</label>
+            <input type="date" id="qDate" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qTimeSlot">時間帯 *</label>
+            <select id="qTimeSlot" class="form-select" required>
+              <option value="午前中 (9:00〜12:00)">午前中 (9:00〜12:00)</option>
+              <option value="午後 (13:00〜17:00)">午後 (13:00〜17:00)</option>
+              <option value="夕方以降 (17:00〜)">夕方以降 (17:00〜)</option>
+              <option value="時間相談可">時間相談可</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qTimeDetail">具体的な時間・所要時間目安（任意）</label>
+          <input type="text" id="qTimeDetail" class="form-input" placeholder="例：10:00集合・約1時間半" maxlength="40">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qReward">報酬額（円・¥1,000〜¥30,000／当事者間決済）*</label>
+          <input type="number" id="qReward" class="form-input" value="3000" min="1000" max="30000" step="100" required>
+        </div>
+        <div class="auto-rank-box">
+          <div><span id="autoRankBadge" class="rank-badge rank-E">RANK E</span> <span id="autoRankRange">¥1,000〜¥5,000</span></div>
+          <div id="autoRankGp">クリア後 GP +100</div>
+          <div id="autoRankPass">2回分パス：¥600</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qDesc">依頼内容 *</label>
+          <textarea id="qDesc" class="form-textarea" placeholder="具体的な作業内容や条件をご記入ください。" required maxlength="500"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">参考画像（任意・自動軽量化）</label>
+          <input type="file" id="qImageInput" class="file-hidden" accept="image/*">
+          <label for="qImageInput" class="file-btn">📷 画像を選ぶ</label>
+          <span id="qImageStatus" class="hint-text" style="margin-left:6px;">未選択</span>
+          <img id="qImagePreview" class="preview-img" style="display:none;" alt="プレビュー">
+        </div>
+        <button type="submit" class="btn-gold">📜 クエストボードに発注する</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PROFILE / STAMPS -->
+  <section id="viewProfile" class="view-section">
+    <div class="parchment-panel">
+      <h2 class="panel-title">🪪 冒険者登録カード・本人確認</h2>
+      <div id="advTitleBox" class="adv-title-box"></div>
+      <div id="profileVerifyStatus" style="margin-bottom:8px;"></div>
+      <div class="form-group">
+        <label class="form-label" for="uNick">ニックネーム（表示名）*</label>
+        <input type="text" id="uNick" class="form-input" placeholder="例：冒険者タクミ" maxlength="20">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="uRealName">氏名（本名・運営確認用）*</label>
+        <input type="text" id="uRealName" class="form-input" placeholder="例：山田 太郎" maxlength="40">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="uAddress">住所（運営確認用）*</label>
+        <input type="text" id="uAddress" class="form-input" placeholder="例：愛知県名古屋市緑区…" maxlength="100">
+      </div>
+      <div class="form-group">
+        <label class="form-label">生年月日（18歳以上限定・プルダウン選択）*</label>
+        <div class="form-row-3">
+          <select id="uBirthY" class="form-select"></select>
+          <select id="uBirthM" class="form-select"></select>
+          <select id="uBirthD" class="form-select"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="uDocType">本人確認書類（運転免許証／マイナンバーカード）*</label>
+        <select id="uDocType" class="form-select" style="margin-bottom:6px;">
+          <option value="運転免許証">運転免許証</option>
+          <option value="マイナンバーカード">マイナンバーカード</option>
+        </select>
+        <input type="file" id="idDocInput" class="file-hidden" accept="image/*">
+        <label for="idDocInput" class="file-btn">📎 書類画像を添付</label>
+        <span id="idDocStatus" class="hint-text" style="margin-left:6px;">未添付</span>
+        <button type="button" id="clearIdDocBtn" class="btn-secondary" style="padding:3px 8px; font-size:0.7rem; margin-left:6px; display:none;">解除</button>
+        <div class="hint-text">※提出後「運営確認待ち」となり、運営承認後にサービスをご利用いただけます。</div>
+      </div>
+      <button type="button" id="saveProfileBtn" class="btn-gold">📨 登録して運営確認へ提出</button>
+      <button type="button" id="simApproveBtn" class="btn-success" style="width:100%; margin-top:8px; display:none;">🛡️ テスト用：運営承認を実行する</button>
+    </div>
+
+    <!-- クラウド同期・別端末復帰（Firebase Firestore） -->
+    <div id="cloudSyncSection" class="parchment-panel">
+      <h2 class="panel-title">☁️ クラウド同期・別端末復帰（試作）</h2>
+      <div class="hint-text" style="margin-bottom:8px;">
+        ニックネーム＋パスワードでパス残高・スタンプ・GP・クリア履歴をクラウドへ保存／復帰できます（決済は未連携・試作用）。
+      </div>
+      <div id="cloudStatusBox" class="sync-status-box">状態：Firebase設定を確認中…</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="syncNick">復帰用ニックネーム *</label>
+          <input type="text" id="syncNick" class="form-input" placeholder="冒険者カードと同一推奨" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="syncPass">復帰用パスワード（6文字以上）*</label>
+          <input type="password" id="syncPass" class="form-input" placeholder="••••••" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="sync-btn-row">
+        <button type="button" id="cloudSaveBtn" class="btn-gold">☁️ クラウドに保存</button>
+        <button type="button" id="cloudRestoreBtn" class="btn-secondary">📥 別端末から復帰</button>
+      </div>
+    </div>
+
+    <!-- スタンプ帳 -->
+    <div id="stampSection" class="parchment-panel">
+      <h2 class="panel-title">💮 クエストクリア・スタンプ帳（48回ループ）</h2>
+      <div class="stamp-summary">
+        <span>現在：<strong id="stampCycleNum">1</strong>周目</span>
+        <span>進捗：<strong id="stampCountText">0 / 48</strong> 回</span>
+        <span>累計：<strong id="stampTotalText">0</strong> 回</span>
+      </div>
+      <div id="rewardQueueArea" class="reward-queue-box" style="display:none;">
+        <div class="reward-queue-title">🎁 受取待ちのボーナスパスがあります！</div>
+        <div id="rewardQueueList"></div>
+      </div>
+      <div id="stampGrid" class="stamp-grid"></div>
+      <div class="hint-text" style="margin-bottom:8px;">
+        ※12回：Eパス1枚 ／ 24回：Dパス1枚 ／ 36回：Cパス1枚 ／ 48回：Bパス1枚（受取ボタン式・48回で1回目へループ）
+      </div>
+      <button type="button" id="testAddStampBtn" class="btn-secondary" style="width:100%;">🧪 テスト用：クリア実績を +1 回進める（E相当 GP+100）</button>
+    </div>
+
+    <!-- チケット在庫 -->
+    <div id="ticketSection" class="parchment-panel">
+      <h2 class="panel-title">🎟️ ランク別チケット在庫（2回分パス制）</h2>
+      <div class="hint-text">
+        有効期限：購入から5ヶ月（模擬決済）／ 今月のキャンセル返還残り：<strong id="refundRemainText">1 / 1</strong> 回
+      </div>
+      <div id="ticketGrid" class="ticket-grid"></div>
+    </div>
+
+    <!-- 獲得報酬・クリア履歴（バウンティ集計） -->
+    <div id="bountySection" class="parchment-panel">
+      <h2 class="panel-title">📊 クリア履歴・トータルバウンティ</h2>
+      <div class="hint-text" style="margin-bottom:6px;">
+        期間を指定してクリアクエスト一覧と獲得報酬を確認できます。税務申告時は控え・会計ソフト取り込み用としてご活用ください。
+      </div>
+      <label class="bounty-flag-row" for="excludeDemoFlag">
+        <input type="checkbox" id="excludeDemoFlag" checked>
+        <span>テストデータ（初期サンプル）を集計・出力から除外する</span>
+      </label>
+      <div class="form-row-2">
+        <div class="form-group" style="margin-bottom:4px;">
+          <label class="form-label" for="bountyFrom">開始日</label>
+          <input type="date" id="bountyFrom" class="form-input">
+        </div>
+        <div class="form-group" style="margin-bottom:4px;">
+          <label class="form-label" for="bountyTo">終了日</label>
+          <input type="date" id="bountyTo" class="form-input">
+        </div>
+      </div>
+      <div class="bounty-actions">
+        <button type="button" class="btn-secondary" id="bountyThisYearBtn" style="padding:4px 8px; font-size:0.72rem;">今年</button>
+        <button type="button" class="btn-secondary" id="bountyThisMonthBtn" style="padding:4px 8px; font-size:0.72rem;">今月</button>
+        <button type="button" class="btn-secondary" id="bountyAllBtn" style="padding:4px 8px; font-size:0.72rem;">全期間</button>
+        <button type="button" class="btn-secondary" id="bountyCsvBtn" style="padding:4px 8px; font-size:0.72rem; margin-left:auto;">📥 CSV出力</button>
+        <button type="button" class="btn-gold" id="bountyPdfBtn" style="width:auto; padding:4px 10px; font-size:0.72rem;">🖨️ 明細PDF（印刷）</button>
+      </div>
+      <div class="bounty-summary-box">
+        <div>
+          <div class="bounty-total-label">トータルバウンティ（獲得報酬）</div>
+          <div class="bounty-total-amount" id="bountyTotalAmount">¥0</div>
+        </div>
+        <div class="bounty-count-badge" id="bountyClearCount">0 件</div>
+      </div>
+      <div id="bountyList" class="bounty-list"></div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="guild-footer">
+    <div style="font-weight:900; color:#f6ebd4;">お仕事ギルドクエスト ／ 運営：narumi</div>
+    <div class="footer-links">
+      <button type="button" class="footer-link-btn" data-legal-tab="terms">利用規約</button>
+      <button type="button" class="footer-link-btn" data-legal-tab="privacy">プライバシーポリシー</button>
+      <button type="button" class="footer-link-btn" data-legal-tab="tokusho">特定商取引法に基づく表記</button>
+      <button type="button" class="footer-link-btn" data-legal-tab="pricing">料金表（2回分パス）</button>
+    </div>
+    <div class="footer-warn">※偽サイト・なりすまし・外部の秘匿アプリへの誘導にご注意ください。</div>
+    <div class="footer-copy">© 2026-2027 narumi All Rights Reserved.</div>
+  </footer>
+</div>
+
+<!-- 印刷・PDF保存用シート -->
+<div id="printSheet" class="print-sheet" aria-hidden="true"></div>
+
+<!-- 詳細モーダル -->
+<div id="questModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title" id="qmTitle">クエスト詳細</h3>
+      <button type="button" class="modal-close" id="qmClose">×</button>
+    </div>
+    <div id="qmContent"></div>
+  </div>
+</div>
+
+<!-- 規約モーダル -->
+<div id="legalModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title">📜 規約・法務・料金案内</h3>
+      <button type="button" class="modal-close" id="lmClose">×</button>
+    </div>
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="terms">利用規約</button>
+      <button type="button" class="tab-btn" data-tab="privacy">プライバシー</button>
+      <button type="button" class="tab-btn" data-tab="tokusho">特商法表記</button>
+      <button type="button" class="tab-btn" data-tab="pricing">料金表</button>
+    </div>
+    <div id="legalContent" class="legal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+(function() {
+  const REQUIRE_REVIEW = false;
+
+  // Firebase Webアプリ設定（自分のプロジェクト値に差し替えてください）
+  const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  let db = null;
+  let cloudReady = false;
+  if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+    try {
+      const fbApp = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(fbApp);
+      cloudReady = true;
+    } catch (e) {
+      cloudReady = false;
+    }
+  }
+
+  const AREA_GROUPS = [
+    { region: "全国共通", prefs: ["オンライン"] },
+    { region: "北海道・東北", prefs: ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県"] },
+    { region: "関東", prefs: ["茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県"] },
+    { region: "中部", prefs: ["新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県"] },
+    { region: "近畿", prefs: ["滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県"] },
+    { region: "中国・四国", prefs: ["鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県"] },
+    { region: "九州・沖縄", prefs: ["福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"] }
+  ];
+
+  const RANKS = [
+    { key: "E", min: 1000, max: 5000, price: 600, label: "¥1,000〜¥5,000" },
+    { key: "D", min: 5001, max: 10000, price: 1200, label: "¥5,001〜¥10,000" },
+    { key: "C", min: 10001, max: 15000, price: 2000, label: "¥10,001〜¥15,000" },
+    { key: "B", min: 15001, max: 20000, price: 2800, label: "¥15,001〜¥20,000" },
+    { key: "A", min: 20001, max: 25000, price: 3600, label: "¥20,001〜¥25,000" },
+    { key: "S", min: 25001, max: 30000, price: 4400, label: "¥25,001〜¥30,000" }
+  ];
+  const RANK_GP = { E: 100, D: 200, C: 400, B: 800, A: 1200, S: 1800 };
+  const ADV_TITLES = [
+    { rank: "E", title: "新人冒険者", min: 0, max: 1000 },
+    { rank: "D", title: "駆け出し冒険者", min: 1001, max: 3000 },
+    { rank: "C", title: "中堅冒険者", min: 3001, max: 8000 },
+    { rank: "B", title: "ベテラン冒険者", min: 8001, max: 16000 },
+    { rank: "A", title: "勇者", min: 16001, max: 30000 },
+    { rank: "S", title: "伝説の勇者", min: 30001, max: Infinity }
+  ];
+  const RANK_ORDER = ["E", "D", "C", "B", "A", "S"];
+  const NG_WORDS = [
+    "闇バイト", "運び屋", "受け子", "出し子", "かけ子",
+    "叩き", "タタキ", "板", "イタ", "飛ばし",
+    "ホワイト案件", "グレー案件", "口座貸し", "名義貸し",
+    "telegram", "テレグラム", "signal", "シグナル",
+    "ブロッコリー", "大麻", "覚醒剤", "シャブ", "クリスタル",
+    "合成麻薬", "mdma", "lsd", "手押し", "アイス",
+    "p活", "パパ活", "ホ別", "ホベツ", "茶飯", "チャメシ",
+    "援助交際", "神待ち", "カミマチ", "円交", "援交"
+  ];
+  const NG_REGEX = [
+    /(?:^|[\s、。・「『（(])(?:タタキ|叩き)(?:$|[\s、。・」』）)])/,
+    /(?:^|[\s、。・])(?:U|D|K|T)(?:案件|募集|役|求む)/i,
+    /大人(?:の関係|あり|のみ|条件)/,
+    /ホ別\s*\d/,
+    /(?:野菜|草|氷|お菓子|グミ|スタンプ).*(?:売|買|譲|手押し|郵送|g|グラム)/i,
+    /(?:円|援)\s*(?:で|あり|募集|希望)/
+  ];
+  const MILESTONES = [{ count: 12, rank: "E" }, { count: 24, rank: "D" }, { count: 36, rank: "C" }, { count: 48, rank: "B" }];
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isValidDate(y, m, d) {
+    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+    return dt.getFullYear() === Number(y) &&
+           dt.getMonth() === Number(m) - 1 &&
+           dt.getDate() === Number(d);
+  }
+
+  function detectNgWord(text) {
+    const normalized = text.toLowerCase();
+    const hitWord = NG_WORDS.find(w => normalized.includes(w.toLowerCase()));
+    if (hitWord) return hitWord;
+    const hitRegex = NG_REGEX.find(re => re.test(text));
+    return hitRegex ? "禁止表現" : null;
+  }
+
+  function toNickDocId(nick) {
+    const clean = String(nick || "").trim().toLowerCase();
+    return encodeURIComponent(clean);
+  }
+
+  function randomHex(bytesLen = 16) {
+    const arr = new Uint8Array(bytesLen);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function hashPassword(password, saltHex) {
+    const enc = new TextEncoder();
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(saltHex + ":" + password));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function populatePrefSelect(selectEl, includeAll) {
+    selectEl.innerHTML = "";
+    if (includeAll) {
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = "すべての地域";
+      selectEl.appendChild(allOpt);
+    }
+    AREA_GROUPS.forEach(group => {
+      const og = document.createElement("optgroup");
+      og.label = group.region;
+      group.prefs.forEach(pref => {
+        const opt = document.createElement("option");
+        opt.value = pref;
+        opt.textContent = pref;
+        og.appendChild(opt);
+      });
+      selectEl.appendChild(og);
+    });
+  }
+
+  function normalizeQuestArea(q) {
+    if (q.prefecture) return q;
+    if (q.area === "オンライン") {
+      return Object.assign({}, q, { prefecture: "オンライン", cityDetail: "" });
+    }
+    if (typeof q.area === "string" && q.area.startsWith("名古屋市")) {
+      return Object.assign({}, q, { prefecture: "愛知県", cityDetail: q.area });
+    }
+    return Object.assign({}, q, { prefecture: "愛知県", cityDetail: q.area || "" });
+  }
+
+  function formatQuestArea(q) {
+    const n = normalizeQuestArea(q);
+    if (n.prefecture === "オンライン") return "オンライン";
+    return n.cityDetail ? (n.prefecture + " " + n.cityDetail) : n.prefecture;
+  }
+
+  function loadState() {
+    const fallback = {
+      profile: { userId: "", nick: "冒険者ゲスト", realName: "", address: "", birth: "1990-01-01", docType: "運転免許証", docName: "", kycStatus: "unverified" },
+      tickets: { E: 2, D: 0, C: 0, B: 0, A: 0, S: 0 },
+      refundMonth: "",
+      refundUsed: 0,
+      gp: 0,
+      excludeDemoBounty: true,
+      lastSyncedAt: "",
+      stamp: { progress: 0, total: 0, cycle: 1, queue: [] },
+      quests: [
+        { id: "q1", title: "カフェのテイクアウトPOP・誤字チェック", rank: "E", reward: 3000, prefecture: "オンライン", cityDetail: "", area: "オンライン", date: "2026-12-23", timeSlot: "時間相談可", timeDetail: "約1時間", desc: "新作ドリンクのPOP画像3枚について誤字脱字を確認してください。", poster: "喫茶オーナーハル", posterId: "", isDemo: true, status: "open", usedTicketRank: null, image: "" },
+        { id: "q2", title: "キャンプ道具レビュー記事の見出し案10個作成", rank: "D", reward: 7500, prefecture: "オンライン", cityDetail: "", area: "オンライン", date: "2026-12-25", timeSlot: "午後 (13:00〜17:00)", timeDetail: "オンライン提出", desc: "見出し案10個とSNS紹介文の作成をお願いします。", poster: "書記官ユウコ", posterId: "", isDemo: true, status: "open", usedTicketRank: null, image: "" },
+        { id: "q3", title: "駅前の限定グッズ販売・朝の整理券並び＆購入代行", rank: "C", reward: 12000, prefecture: "愛知県", cityDetail: "名古屋市中区・東区", area: "名古屋市中区・東区", date: "2026-12-24", clearedAt: "2026-12-24", timeSlot: "午前中 (9:00〜12:00)", timeDetail: "9:00集合・約2時間", desc: "整理券受け取りおよび限定グッズ購入の代行をお願いします。", poster: "収集家アキラ", posterId: "", isDemo: true, status: "cleared", usedTicketRank: "C", image: "" },
+        { id: "q4", title: "小さな喫茶店用・Googleマップ紹介文とメニュー整理", rank: "B", reward: 18000, prefecture: "愛知県", cityDetail: "名古屋市緑区", area: "名古屋市緑区", date: "2026-12-27", timeSlot: "午後 (13:00〜17:00)", timeDetail: "約2時間", desc: "紹介文の作成とメニュー表の構成整理をお願いします。", poster: "店主ケンジ", posterId: "", isDemo: true, status: "open", usedTicketRank: null, image: "" }
+      ]
+    };
+    try {
+      const raw = localStorage.getItem("guild_quest_state_v3");
+      const parsed = raw ? JSON.parse(raw) : {};
+      return Object.assign({}, fallback, parsed, {
+        profile: Object.assign({}, fallback.profile, parsed.profile || {}),
+        tickets: Object.assign({}, fallback.tickets, parsed.tickets || {}),
+        stamp: Object.assign({}, fallback.stamp, parsed.stamp || {}),
+        quests: Array.isArray(parsed.quests) ? parsed.quests : fallback.quests
+      });
+    } catch (e) { return fallback; }
+  }
+
+  let state = loadState();
+  if (typeof state.gp !== "number") state.gp = 0;
+  if (typeof state.excludeDemoBounty !== "boolean") state.excludeDemoBounty = true;
+  if (!state.profile.userId) {
+    state.profile.userId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  }
+  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  if (state.refundMonth !== currentMonthKey) {
+    state.refundMonth = currentMonthKey;
+    state.refundUsed = 0;
+  }
+  function saveState() { try { localStorage.setItem("guild_quest_state_v3", JSON.stringify(state)); } catch (e) {} }
+  saveState();
+
+  let currentRankFilter = "ALL", currentPrefFilter = "ALL", currentAreaKeyword = "", pendingPostImage = "";
+
+  function getAdvTitleInfo(gp) {
+    return ADV_TITLES.find(t => gp >= t.min && gp <= t.max) || ADV_TITLES[0];
+  }
+
+  function initBirthSelects() {
+    const ySel = document.getElementById("uBirthY"), mSel = document.getElementById("uBirthM"), dSel = document.getElementById("uBirthD");
+    ySel.innerHTML = ""; mSel.innerHTML = ""; dSel.innerHTML = "";
+    for (let y = 2026; y >= 1940; y--) { const o = document.createElement("option"); o.value = y; o.textContent = y + "年"; ySel.appendChild(o); }
+    for (let m = 1; m <= 12; m++) { const o = document.createElement("option"); o.value = String(m).padStart(2, "0"); o.textContent = m + "月"; mSel.appendChild(o); }
+    for (let d = 1; d <= 31; d++) { const o = document.createElement("option"); o.value = String(d).padStart(2, "0"); o.textContent = d + "日"; dSel.appendChild(o); }
+    const parts = (state.profile.birth || "1990-01-01").split("-");
+    ySel.value = parts[0] || "1990"; mSel.value = parts[1] || "01"; dSel.value = parts[2] || "01";
+  }
+
+  function calcAge(birthStr) {
+    const b = new Date(birthStr); if (isNaN(b.getTime())) return -1;
+    const t = new Date(); let age = t.getFullYear() - b.getFullYear();
+    const m = t.getMonth() - b.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+    return age;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+  function setRecep(msg) { document.getElementById("recepMessage").textContent = msg; }
+  function totalTickets() { return RANK_ORDER.reduce((s, k) => s + (state.tickets[k] || 0), 0); }
+  function getRankInfo(r) { return RANKS.find(x => r >= x.min && r <= x.max) || null; }
+  function findUsableTicketRank(req) {
+    for (let i = RANK_ORDER.indexOf(req); i < RANK_ORDER.length; i++) {
+      if ((state.tickets[RANK_ORDER[i]] || 0) > 0) return RANK_ORDER[i];
+    }
+    return null;
+  }
+
+  function addGuildPoints(rank) {
+    const gain = RANK_GP[rank] || 100;
+    const before = getAdvTitleInfo(state.gp);
+    state.gp += gain;
+    const after = getAdvTitleInfo(state.gp);
+    saveState();
+    if (after.rank !== before.rank) {
+      showToast("🎉 昇格！" + after.rank + "ランク「" + after.title + "」になりました！（+" + gain + " GP）");
+      setRecep("おめでとうございます！ " + after.rank + "ランク「" + after.title + "」への昇格です！");
+    } else {
+      showToast("✨ GP +" + gain + " 獲得！（累計 " + state.gp.toLocaleString() + " GP）");
+    }
+  }
+
+  function addClearStamp() {
+    state.stamp.total += 1; state.stamp.progress += 1;
+    const hit = MILESTONES.find(m => m.count === state.stamp.progress);
+    if (hit) {
+      state.stamp.queue.push({ milestone: hit.count, rank: hit.rank });
+      showToast("🎁 " + hit.count + "回達成！" + hit.rank + "パスが受取可能です");
+    }
+    if (state.stamp.progress >= 48) { state.stamp.progress = 0; state.stamp.cycle += 1; }
+    saveState(); renderAll();
+  }
+
+  function createQuestCardElement(q) {
+    const card = document.createElement("div");
+    card.className = "quest-card" + (q.status === "cleared" ? " is-cleared" : "");
+    const safeRank = RANK_ORDER.includes(q.rank) ? q.rank : "E";
+    card.innerHTML = `
+      <div class="quest-card-top">
+        <span class="rank-badge rank-${safeRank}">RANK ${escapeHtml(safeRank)}</span>
+        <span class="area-tag">📍 ${escapeHtml(formatQuestArea(q))}</span>
+        ${q.isDemo ? '<span class="demo-tag">DEMO</span>' : ""}
+        <span class="status-tag status-${q.status === "open" ? "open" : q.status === "accepted" ? "accepted" : "cleared"}">${q.status === "open" ? "募集中" : q.status === "accepted" ? "対応中" : "クリア済"}</span>
+      </div>
+      <h3 class="quest-title">${escapeHtml(q.title)}</h3>
+      <div class="quest-meta">🗓️ ${escapeHtml(q.date)} ${escapeHtml(q.timeSlot)}${q.timeDetail ? "（" + escapeHtml(q.timeDetail) + "）" : ""}</div>
+      <p class="quest-desc">${escapeHtml(q.desc)}</p>
+      <div class="quest-footer">
+        <span>依頼主: ${escapeHtml(q.poster)}</span>
+        <span class="quest-reward">¥${Number(q.reward).toLocaleString()}<span class="gp-tag">GP +${RANK_GP[safeRank] || 100}</span></span>
+      </div>
+      ${q.status === "cleared" ? '<div class="clear-stamp-overlay"><div class="clear-stamp-mark">CLEAR<span class="clear-stamp-sub">COMPLETED</span></div></div>' : ""}
+    `;
+    card.addEventListener("click", () => openQuestModal(q.id));
+    return card;
+  }
+
+  function renderBoard() {
+    const list = document.getElementById("questList"); list.innerHTML = "";
+    const kw = currentAreaKeyword.trim().toLowerCase();
+    const filtered = state.quests.filter(q => {
+      const n = normalizeQuestArea(q);
+      const rankMatch = currentRankFilter === "ALL" || q.rank === currentRankFilter;
+      const prefMatch = currentPrefFilter === "ALL" || n.prefecture === currentPrefFilter;
+      const kwMatch = !kw || formatQuestArea(q).toLowerCase().includes(kw);
+      return rankMatch && prefMatch && kwMatch;
+    });
+    const w = { open: 0, accepted: 1, cleared: 2 };
+    filtered.sort((a, b) => (w[a.status] ?? 9) - (w[b.status] ?? 9));
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="parchment-panel" style="grid-column:1/-1; text-align:center;">条件に一致するクエストはありません。</div>';
+      return;
+    }
+
+    filtered.forEach(q => list.appendChild(createQuestCardElement(q)));
+  }
+
+  function renderAcceptedAndPosted() {
+    const myId = state.profile.userId;
+    const myNick = (state.profile.nick || "").trim();
+
+    const acceptedList = state.quests.filter(q => q.status === "accepted");
+    const accEl = document.getElementById("acceptedQuestList");
+    accEl.innerHTML = "";
+    if (acceptedList.length === 0) {
+      accEl.innerHTML = '<div class="parchment-panel" style="grid-column:1/-1; text-align:center;">現在、受注中のクエストはありません。</div>';
+    } else {
+      acceptedList.forEach(q => accEl.appendChild(createQuestCardElement(q)));
+    }
+
+    const postedList = state.quests.filter(q =>
+      ((q.posterId && q.posterId === myId) || (!q.posterId && myNick && q.poster === myNick)) &&
+      (q.status === "open" || q.status === "accepted")
+    );
+    const postEl = document.getElementById("postedQuestList");
+    postEl.innerHTML = "";
+    if (postedList.length === 0) {
+      postEl.innerHTML = '<div class="parchment-panel" style="grid-column:1/-1; text-align:center;">現在、発注中のクエストはありません。</div>';
+    } else {
+      postedList.forEach(q => postEl.appendChild(createQuestCardElement(q)));
+    }
+
+    const accBadge = document.getElementById("navAcceptedCount");
+    accBadge.textContent = acceptedList.length;
+    accBadge.style.display = acceptedList.length > 0 ? "inline-block" : "none";
+
+    const postBadge = document.getElementById("navPostedCount");
+    postBadge.textContent = postedList.length;
+    postBadge.style.display = postedList.length > 0 ? "inline-block" : "none";
+  }
+
+  function openQuestModal(id) {
+    const q = state.quests.find(x => x.id === id);
+    if (!q) return;
+    const modal = document.getElementById("questModal");
+    const box = document.getElementById("qmContent");
+    const safeRank = RANK_ORDER.includes(q.rank) ? q.rank : "E";
+    document.getElementById("qmTitle").textContent = "RANK " + safeRank + " クエスト詳細";
+
+    const timeText = q.date + " " + q.timeSlot + (q.timeDetail ? "（" + q.timeDetail + "）" : "");
+    const safeImgSrc = typeof q.image === "string" && q.image.startsWith("data:image/") ? q.image : "";
+    box.innerHTML = `
+      <h4 style="margin:0 0 8px;">${escapeHtml(q.title)}</h4>
+      <div class="quest-meta">📍 ${escapeHtml(formatQuestArea(q))} ／ 🗓️ ${escapeHtml(timeText)}</div>
+      <p style="font-size:0.84rem; white-space:pre-wrap;">${escapeHtml(q.desc)}</p>
+      ${safeImgSrc ? '<img src="' + escapeHtml(safeImgSrc) + '" class="preview-img" style="margin:8px 0;" alt="添付画像">' : ""}
+      <div style="margin:10px 0; font-weight:900;">
+        報酬：¥${Number(q.reward).toLocaleString()}（当事者間決済）<br>
+        <span style="font-size:0.84rem; color:#7c2d12;">ギルドポイント：${escapeHtml(safeRank)}ランククリア後 GP +${RANK_GP[safeRank] || 100} 付与</span><br>
+        <span style="font-size:0.8rem; color:#6e523d;">依頼主：${escapeHtml(q.poster)}${q.isDemo ? "（テストデータ）" : ""}</span>
+      </div>
+    `;
+
+    if (q.status === "open") {
+      const usable = findUsableTicketRank(safeRank);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-gold";
+      if (usable) {
+        btn.textContent = "⚔️ " + usable + "パスを1枚使って受注する";
+        btn.addEventListener("click", () => {
+          if (state.profile.kycStatus !== "approved") {
+            modal.classList.remove("open");
+            switchView("viewProfile");
+            showToast("運営承認完了後に受注できます");
+            return;
+          }
+          state.tickets[usable] -= 1;
+          q.status = "accepted";
+          q.usedTicketRank = usable;
+          saveState();
+          renderAll();
+          modal.classList.remove("open");
+          showToast("受注しました！");
+        });
+      } else {
+        const info = getRankInfo(q.reward) || RANKS[0];
+        if (state.profile.kycStatus !== "approved") {
+          btn.textContent = "🔒 運営承認後に購入・受注できます";
+          btn.addEventListener("click", () => {
+            modal.classList.remove("open");
+            switchView("viewProfile");
+            showToast("冒険者登録・運営承認完了後にパスを購入できます");
+          });
+        } else {
+          btn.textContent = "🎟️ " + safeRank + "パス（2回分／¥" + info.price.toLocaleString() + "）を購入";
+          btn.addEventListener("click", () => {
+            if (state.profile.kycStatus !== "approved") return;
+            state.tickets[safeRank] += 2;
+            saveState();
+            renderAll();
+            openQuestModal(q.id);
+          });
+        }
+      }
+      box.appendChild(btn);
+    } else if (q.status === "accepted") {
+      const done = document.createElement("button");
+      done.type = "button";
+      done.className = "btn-success";
+      done.style.width = "100%";
+      done.textContent = "💮 完了報告してクリア済にする";
+      done.addEventListener("click", () => {
+        q.status = "cleared";
+        q.clearedAt = new Date().toISOString().slice(0, 10);
+        modal.classList.remove("open");
+        addGuildPoints(safeRank);
+        addClearStamp();
+      });
+      box.appendChild(done);
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn-secondary";
+      cancelBtn.style.cssText = "width:100%; margin-top:8px;";
+      const canRefund = state.refundUsed < 1 && q.usedTicketRank;
+      cancelBtn.textContent = canRefund
+        ? "↩️ 発注者都合でキャンセル（" + q.usedTicketRank + "パス1枚返還・今月残り1回）"
+        : "↩️ キャンセルして募集中に戻す（パス返還なし）";
+      cancelBtn.addEventListener("click", () => {
+        if (canRefund) {
+          state.tickets[q.usedTicketRank] = (state.tickets[q.usedTicketRank] || 0) + 1;
+          state.refundUsed += 1;
+          showToast(q.usedTicketRank + "パスを1枚返還し、募集中に戻しました");
+        } else {
+          showToast("キャンセルし、募集中に戻しました（今月の返還上限済）");
+        }
+        q.status = "open";
+        q.usedTicketRank = null;
+        saveState();
+        renderAll();
+        modal.classList.remove("open");
+      });
+      box.appendChild(cancelBtn);
+    }
+    modal.classList.add("open");
+  }
+
+  function renderCloudStatus() {
+    const el = document.getElementById("cloudStatusBox");
+    if (!el) return;
+    const syncText = state.lastSyncedAt ? "最終同期：" + state.lastSyncedAt : "未同期";
+    if (!cloudReady) {
+      el.innerHTML = "⚠️ Firebase未設定（ローカル保存のみ動作中） ／ " + escapeHtml(syncText);
+    } else {
+      el.innerHTML = "✅ Firebase接続OK（Firestore: guild_accounts） ／ " + escapeHtml(syncText);
+    }
+    const syncNickEl = document.getElementById("syncNick");
+    if (syncNickEl && !syncNickEl.value) {
+      syncNickEl.value = state.profile.nick || "";
+    }
+  }
+
+  function exportSyncPayload() {
+    const safeQuests = (state.quests || []).map(q => Object.assign({}, q, { image: "" }));
+    return {
+      profile: {
+        userId: state.profile.userId,
+        nick: state.profile.nick,
+        realName: state.profile.realName,
+        address: state.profile.address,
+        birth: state.profile.birth,
+        docType: state.profile.docType,
+        docName: state.profile.docName,
+        kycStatus: state.profile.kycStatus
+      },
+      tickets: state.tickets,
+      refundMonth: state.refundMonth,
+      refundUsed: state.refundUsed,
+      gp: state.gp,
+      excludeDemoBounty: state.excludeDemoBounty,
+      stamp: state.stamp,
+      quests: safeQuests
+    };
+  }
+
+  async function saveToCloud() {
+    if (!cloudReady || !db) {
+      showToast("先にFIREBASE_CONFIGを設定してください");
+      return;
+    }
+    const nick = document.getElementById("syncNick").value.trim();
+    const pass = document.getElementById("syncPass").value;
+    if (!nick) { showToast("ニックネームを入力してください"); return; }
+    if (pass.length < 6) { showToast("パスワードは6文字以上で入力してください"); return; }
+
+    const docId = toNickDocId(nick);
+    const ref = doc(db, "guild_accounts", docId);
+    const snap = await getDoc(ref);
+
+    let salt = randomHex(16);
+    if (snap.exists()) {
+      const existing = snap.data();
+      if (existing.salt && existing.passwordHash) {
+        const checkHash = await hashPassword(pass, existing.salt);
+        if (checkHash !== existing.passwordHash) {
+          showToast("パスワードが一致しません（別人のアカウントの可能性）");
+          return;
+        }
+        salt = existing.salt;
+      }
+    }
+
+    const passwordHash = await hashPassword(pass, salt);
+    const nowStr = new Date().toISOString().replace("T", " ").slice(0, 19);
+    state.profile.nick = nick;
+    state.lastSyncedAt = nowStr;
+
+    await setDoc(ref, {
+      nick,
+      salt,
+      passwordHash,
+      updatedAt: nowStr,
+      payload: exportSyncPayload()
+    });
+
+    saveState();
+    renderAll();
+    showToast("クラウドに保存しました！");
+    setRecep("冒険者データをクラウドへお預かりしました。別端末でも復帰できますよ。");
+  }
+
+  async function restoreFromCloud() {
+    if (!cloudReady || !db) {
+      showToast("先にFIREBASE_CONFIGを設定してください");
+      return;
+    }
+    const nick = document.getElementById("syncNick").value.trim();
+    const pass = document.getElementById("syncPass").value;
+    if (!nick || !pass) { showToast("ニックネームとパスワードを入力してください"); return; }
+
+    const ref = doc(db, "guild_accounts", toNickDocId(nick));
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      showToast("該当するクラウドデータが見つかりません");
+      return;
+    }
+
+    const data = snap.data();
+    if (!data.salt || !data.passwordHash || !data.payload) {
+      showToast("データ形式が不正です");
+      return;
+    }
+
+    const checkHash = await hashPassword(pass, data.salt);
+    if (checkHash !== data.passwordHash) {
+      showToast("パスワードが一致しません");
+      return;
+    }
+
+    const ok = confirm("この端末の現在データをクラウドのデータで上書き復帰しますか？");
+    if (!ok) return;
+
+    const p = data.payload;
+    state = Object.assign({}, state, {
+      profile: Object.assign({}, state.profile, p.profile || {}, { nick }),
+      tickets: Object.assign({}, state.tickets, p.tickets || {}),
+      refundMonth: p.refundMonth || currentMonthKey,
+      refundUsed: typeof p.refundUsed === "number" ? p.refundUsed : 0,
+      gp: typeof p.gp === "number" ? p.gp : 0,
+      excludeDemoBounty: typeof p.excludeDemoBounty === "boolean" ? p.excludeDemoBounty : true,
+      stamp: Object.assign({}, state.stamp, p.stamp || {}),
+      quests: Array.isArray(p.quests) ? p.quests : state.quests,
+      lastSyncedAt: data.updatedAt || new Date().toISOString().replace("T", " ").slice(0, 19)
+    });
+
+    saveState();
+    initBirthSelects();
+    renderAll();
+    showToast("クラウドから復帰しました！");
+    setRecep("おかえりなさいませ！ クラウドから冒険者データを復帰いたしました。");
+  }
+
+  function getFilteredClearedQuests() {
+    const from = document.getElementById("bountyFrom").value;
+    const to = document.getElementById("bountyTo").value;
+    const excludeDemo = !!state.excludeDemoBounty;
+    return state.quests
+      .filter(q => q.status === "cleared")
+      .filter(q => !(excludeDemo && q.isDemo))
+      .map(q => Object.assign({}, q, { clearedDate: q.clearedAt || q.date || "" }))
+      .filter(q => {
+        if (from && q.clearedDate && q.clearedDate < from) return false;
+        if (to && q.clearedDate && q.clearedDate > to) return false;
+        return true;
+      })
+      .sort((a, b) => (b.clearedDate || "").localeCompare(a.clearedDate || ""));
+  }
+
+  function renderBountyHistory() {
+    const listEl = document.getElementById("bountyList");
+    if (!listEl) return;
+    document.getElementById("excludeDemoFlag").checked = !!state.excludeDemoBounty;
+    const items = getFilteredClearedQuests();
+    const total = items.reduce((sum, q) => sum + (Number(q.reward) || 0), 0);
+
+    document.getElementById("bountyTotalAmount").textContent = "¥" + total.toLocaleString();
+    document.getElementById("bountyClearCount").textContent = items.length + " 件";
+
+    listEl.innerHTML = "";
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="hint-text" style="text-align:center; padding:10px 0;">この条件に一致するクリア履歴はありません。</div>';
+      return;
+    }
+
+    items.forEach(q => {
+      const safeRank = RANK_ORDER.includes(q.rank) ? q.rank : "E";
+      const row = document.createElement("div");
+      row.className = "bounty-item";
+      row.innerHTML = `
+        <div class="bounty-item-top">
+          <span><span class="rank-badge rank-${safeRank}">RANK ${escapeHtml(safeRank)}</span>${q.isDemo ? ' <span class="demo-tag">DEMO</span>' : ""}</span>
+          <span class="bounty-reward">¥${Number(q.reward).toLocaleString()}</span>
+        </div>
+        <div class="bounty-item-title">${escapeHtml(q.title)}</div>
+        <div class="bounty-item-meta">
+          <span>クリア日：${escapeHtml(q.clearedDate || "日付未記録")}</span>
+          <span>依頼主：${escapeHtml(q.poster)}</span>
+        </div>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function buildPrintSheet() {
+    const from = document.getElementById("bountyFrom").value || "指定なし";
+    const to = document.getElementById("bountyTo").value || "指定なし";
+    const items = getFilteredClearedQuests();
+    const total = items.reduce((sum, q) => sum + (Number(q.reward) || 0), 0);
+
+    const monthlyMap = new Map();
+    items.forEach(q => {
+      const ym = (q.clearedDate || "").slice(0, 7) || "日付未記録";
+      monthlyMap.set(ym, (monthlyMap.get(ym) || 0) + (Number(q.reward) || 0));
+    });
+    const monthlyRows = Array.from(monthlyMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([ym, sum]) => `<tr><td>${escapeHtml(ym)}</td><td class="print-num">¥${sum.toLocaleString()}</td></tr>`)
+      .join("");
+
+    const detailRows = items.map(q => `
+      <tr>
+        <td>${escapeHtml(q.clearedDate || "-")}</td>
+        <td>${escapeHtml(q.rank)}</td>
+        <td>${escapeHtml(q.title)}</td>
+        <td>${escapeHtml(q.poster)}</td>
+        <td class="print-num">¥${Number(q.reward).toLocaleString()}</td>
+      </tr>
+    `).join("");
+
+    const sheet = document.getElementById("printSheet");
+    sheet.innerHTML = `
+      <div class="print-head">
+        <h1 class="print-title">お仕事ギルドクエスト クリア報酬・バウンティ明細書</h1>
+        <div class="print-meta">
+          <span>冒険者名：${escapeHtml(state.profile.nick || "未設定")}</span>
+          <span>対象期間：${escapeHtml(from)} 〜 ${escapeHtml(to)}</span>
+          <span>テストデータ除外：${state.excludeDemoBounty ? "あり" : "なし"}</span>
+          <span>出力日：${escapeHtml(new Date().toISOString().slice(0, 10))}</span>
+        </div>
+      </div>
+      <div class="print-summary">
+        <span>クリア件数：${items.length} 件</span>
+        <span>トータルバウンティ：¥${total.toLocaleString()}</span>
+      </div>
+      <h2 style="font-size:13px; margin:10px 0 4px;">月別小計</h2>
+      <table class="print-table">
+        <thead><tr><th>対象月</th><th class="print-num">合計報酬</th></tr></thead>
+        <tbody>${monthlyRows || '<tr><td colspan="2">該当データなし</td></tr>'}</tbody>
+      </table>
+      <h2 style="font-size:13px; margin:14px 0 4px;">クリアクエスト明細</h2>
+      <table class="print-table">
+        <thead><tr><th>クリア日</th><th>ランク</th><th>クエスト名</th><th>依頼主</th><th class="print-num">報酬額</th></tr></thead>
+        <tbody>${detailRows || '<tr><td colspan="5">該当データなし</td></tr>'}</tbody>
+      </table>
+      <div class="print-note">
+        ※本明細はブラウザ内記録に基づく控え資料です。確定申告時の添付書類としての要否や所得区分（雑所得・事業所得等）は、税務署の案内または税理士へご確認ください。
+      </div>
+    `;
+  }
+
+  function renderProfile() {
+    const tInfo = getAdvTitleInfo(state.gp || 0);
+    const nextMax = tInfo.max === Infinity ? null : tInfo.max + 1;
+    const progressPct = nextMax
+      ? Math.min(100, Math.round(((state.gp - tInfo.min) / (nextMax - tInfo.min)) * 100))
+      : 100;
+    const nextText = nextMax
+      ? "次のランクまであと " + (nextMax - state.gp).toLocaleString() + " GP"
+      : "最高ランク到達！";
+    document.getElementById("advTitleBox").innerHTML = `
+      <div class="adv-title-top">
+        <div class="adv-title-name"><span class="rank-badge rank-${escapeHtml(tInfo.rank)}">${escapeHtml(tInfo.rank)}ランク</span> ${escapeHtml(tInfo.title)}</div>
+        <div class="adv-gp-num">${(state.gp || 0).toLocaleString()} GP</div>
+      </div>
+      <div class="gp-bar-bg"><div class="gp-bar-fill" style="width:${progressPct}%;"></div></div>
+      <div class="gp-next-text">${escapeHtml(nextText)}</div>
+    `;
+
+    document.getElementById("uNick").value = state.profile.nick || "";
+    document.getElementById("uRealName").value = state.profile.realName || "";
+    document.getElementById("uAddress").value = state.profile.address || "";
+    document.getElementById("uDocType").value = state.profile.docType || "運転免許証";
+    document.getElementById("idDocStatus").textContent = state.profile.docName ? "添付済：" + state.profile.docName : "未添付";
+    document.getElementById("clearIdDocBtn").style.display = state.profile.docName ? "inline-block" : "none";
+
+    const vEl = document.getElementById("profileVerifyStatus"), pEl = document.getElementById("postVerifyNotice"), appBtn = document.getElementById("simApproveBtn");
+    if (state.profile.kycStatus === "approved") {
+      vEl.innerHTML = '<span class="verify-badge verify-ok">✅ 運営承認済（サービス利用可能）</span>';
+      pEl.innerHTML = '<span class="verify-badge verify-ok">✅ 投稿可能です</span>';
+      appBtn.style.display = "none";
+    } else if (state.profile.kycStatus === "pending") {
+      vEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営確認待ち（承認後に利用可能）</span>';
+      pEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営承認待ちのため投稿できません</span>';
+      appBtn.style.display = "block";
+    } else {
+      vEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 未登録（書類提出・承認が必要）</span>';
+      pEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 冒険者カードで登録・承認後に投稿できます</span>';
+      appBtn.style.display = "none";
+    }
+
+    document.getElementById("stampCycleNum").textContent = state.stamp.cycle;
+    document.getElementById("stampCountText").textContent = state.stamp.progress + " / 48";
+    document.getElementById("stampTotalText").textContent = state.stamp.total;
+
+    const qArea = document.getElementById("rewardQueueArea"), qList = document.getElementById("rewardQueueList");
+    qList.innerHTML = "";
+    if (state.stamp.queue.length > 0) {
+      qArea.style.display = "block";
+      state.stamp.queue.forEach((item, idx) => {
+        const row = document.createElement("div"); row.className = "reward-item";
+        row.innerHTML = `<span>${escapeHtml(item.milestone)}回達成：${escapeHtml(item.rank)}パス ×1枚</span>`;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-success"; btn.style.padding = "4px 10px"; btn.textContent = "受け取る";
+        btn.addEventListener("click", () => { state.tickets[item.rank] += 1; state.stamp.queue.splice(idx, 1); saveState(); renderAll(); showToast(item.rank + "パスを受け取りました！"); });
+        row.appendChild(btn); qList.appendChild(row);
+      });
+    } else { qArea.style.display = "none"; }
+
+    const sGrid = document.getElementById("stampGrid"); sGrid.innerHTML = "";
+    for (let i = 1; i <= 48; i++) {
+      const ms = MILESTONES.find(m => m.count === i);
+      const cell = document.createElement("div");
+      cell.className = "stamp-cell" + (i <= state.stamp.progress ? " filled" : "") + (ms ? " milestone" : "");
+      cell.innerHTML = `<span class="num">${i}</span>${ms ? '<span class="m-label">' + escapeHtml(ms.rank) + 'パス</span>' : ""}`;
+      sGrid.appendChild(cell);
+    }
+
+    document.getElementById("refundRemainText").textContent = Math.max(0, 1 - state.refundUsed) + " / 1";
+    const tGrid = document.getElementById("ticketGrid"); tGrid.innerHTML = "";
+    const isApproved = state.profile.kycStatus === "approved";
+    RANKS.forEach(r => {
+      const card = document.createElement("div"); card.className = "ticket-card";
+      card.innerHTML = `<div class="ticket-card-top"><span class="rank-badge rank-${r.key}">${r.key}パス</span><span class="ticket-count">${state.tickets[r.key] || 0}枚</span></div><div class="ticket-meta">${r.label} ／ 2回分 ¥${r.price.toLocaleString()}</div>`;
+      const buy = document.createElement("button");
+      buy.type = "button";
+      buy.className = "ticket-buy-btn";
+      if (!isApproved) {
+        buy.textContent = "🔒 運営承認後に購入可";
+        buy.disabled = true;
+      } else {
+        buy.textContent = "+2枚購入 (¥" + r.price.toLocaleString() + ")";
+        buy.addEventListener("click", () => {
+          if (state.profile.kycStatus !== "approved") {
+            showToast("運営承認完了後に購入できます");
+            return;
+          }
+          state.tickets[r.key] += 2;
+          saveState();
+          renderAll();
+          showToast(r.key + "パスを2回分追加しました");
+        });
+      }
+      card.appendChild(buy); tGrid.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    document.getElementById("headerTotalTickets").textContent = totalTickets();
+    document.getElementById("headerStampCount").textContent = state.stamp.progress;
+    renderBoard();
+    renderAcceptedAndPosted();
+    renderProfile();
+    renderCloudStatus();
+    renderBountyHistory();
+  }
+
+  function switchView(id) {
+    document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+  }
+
+  function jumpToProfileSection(sectionId) {
+    switchView("viewProfile");
+    requestAnimationFrame(() => {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  function renderLegalTab(tab) {
+    document.querySelectorAll("#legalModal .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    const body = document.getElementById("legalContent");
+    if (tab === "terms") {
+      body.innerHTML = `
+        <h4>第1条（適用）</h4>
+        <p>本規約は、narumi（以下「当運営」）が提供する「お仕事ギルドクエスト」（以下「本サービス」）の利用条件を定めるものです。個別ガイドライン等がある場合はこれを優先適用します。</p>
+        <h4>第2条（利用登録・18歳以上限定・本人確認）</h4>
+        <p>本サービスの利用は満18歳以上の方に限ります。登録時には正確な情報および本人確認（運転免許証・マイナンバーカード等）が必要であり、反社会的勢力または虚偽登録が判明した場合は直ちに登録を抹消します。</p>
+        <h4>第3条（料金・ギルドパス・当事者間決済）</h4>
+        <p>受注者はランク別の「ギルド受注パス（2回分・600円〜4,400円／税込）」を購入して受注します。有効期限は購入から5ヶ月です。発注者都合キャンセル時の返還は月1回までとし、受注者都合の辞退は返還対象外です。クエスト報酬（1,000円〜30,000円）は当事者間で直接決済するものとします。</p>
+        <h4>第4条（禁止事項・安全対策）</h4>
+        <p>法令違反、闇バイト（運び屋・受け子・出し子等）、秘匿アプリ（Telegram・Signal等）や外部決済への誘導、当運営へのなりすまし、無断複製・スクレイピング・不正アクセスを固く禁じます。</p>
+        <h4>第5条（提供停止等）</h4>
+        <p>保守点検・天災・通信障害等により事前通知なく一時停止することがあり、これに起因する損害について当運営は責任を負いません。</p>
+        <h4>第6条（著作権・知的財産権）</h4>
+        <p>本サービスの画面デザイン・文章・プログラム等の権利は当運営または正当な権利者に帰属します。</p>
+        <h4>第7条（利用制限・公的機関への開示）</h4>
+        <p>規約違反が確認された場合はアカウント停止・投稿削除を行います。違法行為の疑いがある場合、警察等の公的機関からの照会に基づき登録情報を開示することがあります。</p>
+        <h4>第8条（保証の否認・免責）</h4>
+        <p>当運営はユーザー間のトラブルについて一切の責任を負いません。規約違反により当運営に損害を与えた場合は賠償責任を負うものとします。</p>
+        <h4>第9条〜第11条（変更・終了・個人情報）</h4>
+        <p>当運営は必要に応じてサービス内容および本規約を変更・終了できます。個人情報はプライバシーポリシーに従って適切に取り扱います。</p>
+        <h4>第12条（準拠法・裁判管轄）</h4>
+        <p>本規約は日本法を準拠法とし、本サービスに関する紛争は名古屋地方裁判所または名古屋簡易裁判所を第一審の専属的合意管轄裁判所とします。</p>
+      `;
+    } else if (tab === "privacy") {
+      body.innerHTML = `
+        <h4>1. 取得する情報</h4>
+        <p>ニックネーム、氏名、住所、生年月日、連絡先、本人確認書類画像（※本番では確認完了後に速やかに削除し「確認済み」状態のみ保持）、投稿内容・添付画像。</p>
+        <h4>2. 利用目的</h4>
+        <p>本人確認・年齢確認、ギルドパスおよびクリアスタンプ管理、闇バイト・なりすまし・不正利用防止、お問い合わせ対応のため。</p>
+        <h4>3. 第三者提供・安全管理</h4>
+        <p>法令に基づく場合や公的機関の正当な照会がある場合を除き、同意なく第三者へ提供しません。投稿画像には表札や顔などの個人情報が映らないようご配慮ください。</p>
+        <h4>4. お問い合わせ窓口</h4>
+        <p>運営：narumi（お問い合わせ：<a href="mailto:oshigoto.guild.narumi@gmail.com">oshigoto.guild.narumi@gmail.com</a>）</p>
+      `;
+    } else if (tab === "tokusho") {
+      body.innerHTML = `
+        <p><strong>販売事業者（運営名）：</strong>narumi</p>
+        <p><strong>運営責任者：</strong>請求があった場合に遅滞なく開示します</p>
+        <p><strong>所在地・電話番号：</strong>請求があった場合に遅滞なく開示します</p>
+        <p><strong>お問い合わせ：</strong><a href="mailto:oshigoto.guild.narumi@gmail.com">oshigoto.guild.narumi@gmail.com</a></p>
+        <p><strong>販売価格：</strong>各ランク別ギルド受注パス（2回分）¥600〜¥4,400（税込）</p>
+        <p><strong>必要料金：</strong>インターネット接続料金・通信料金</p>
+        <p><strong>提供時期：</strong>決済完了後、即時にチケット残数へ反映</p>
+        <p><strong>有効期限：</strong>購入日から5ヶ月</p>
+        <p><strong>返品・返金：</strong>デジタル商品の性質上、購入後の返金はできません（発注者都合キャンセルの返還は月1回上限）。</p>
+      `;
+    } else {
+      let rows = RANKS.map(r => `<tr><td><strong>${r.key}</strong></td><td>${r.label}</td><td><strong>¥${r.price.toLocaleString()}</strong></td><td>¥${(r.price / 2).toLocaleString()}</td><td>GP +${RANK_GP[r.key]}</td></tr>`).join("");
+      body.innerHTML = `
+        <p>すべてのパスは<strong>2回分セット・有効期限5ヶ月</strong>です。上位パスは下位ランクのクエストにも使用できます。</p>
+        <table class="price-table">
+          <thead><tr><th>ランク</th><th>報酬レンジ</th><th>2回分料金</th><th>1回あたり</th><th>クリアGP</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p style="margin-top:8px;"><strong>冒険者称号（GP）：</strong><br>E 新人冒険者(0〜1,000) ／ D 駆け出し(1,001〜3,000) ／ C 中堅(3,001〜8,000) ／ B ベテラン(8,001〜16,000) ／ A 勇者(16,001〜30,000) ／ S 伝説の勇者(30,001〜)</p>
+        <p style="margin-top:6px;"><strong>クリアボーナス（48回ループ）：</strong><br>12回：Eパス×1枚 ／ 24回：Dパス×1枚 ／ 36回：Cパス×1枚 ／ 48回：Bパス×1枚（受取ボタン式）</p>
+      `;
+    }
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+  document.getElementById("headerTicketBtn").addEventListener("click", () => jumpToProfileSection("ticketSection"));
+  document.getElementById("headerStampBtn").addEventListener("click", () => jumpToProfileSection("stampSection"));
+  document.getElementById("headerLegalBtn").addEventListener("click", () => { renderLegalTab("terms"); document.getElementById("legalModal").classList.add("open"); });
+  document.querySelectorAll("[data-legal-tab]").forEach(b => b.addEventListener("click", () => { renderLegalTab(b.dataset.legalTab); document.getElementById("legalModal").classList.add("open"); }));
+  document.querySelectorAll("#legalModal .tab-btn").forEach(b => b.addEventListener("click", () => renderLegalTab(b.dataset.tab)));
+  document.getElementById("qmClose").addEventListener("click", () => document.getElementById("questModal").classList.remove("open"));
+  document.getElementById("lmClose").addEventListener("click", () => document.getElementById("legalModal").classList.remove("open"));
+  document.querySelectorAll(".chip-btn[data-rank]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".chip-btn[data-rank]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); currentRankFilter = b.dataset.rank; renderBoard();
+  }));
+  document.getElementById("filterPref").addEventListener("change", e => { currentPrefFilter = e.target.value; renderBoard(); });
+  document.getElementById("filterAreaKeyword").addEventListener("input", e => { currentAreaKeyword = e.target.value; renderBoard(); });
+  document.getElementById("qReward").addEventListener("input", e => {
+    const info = getRankInfo(e.target.value) || RANKS[0];
+    document.getElementById("autoRankBadge").className = "rank-badge rank-" + info.key;
+    document.getElementById("autoRankBadge").textContent = "RANK " + info.key;
+    document.getElementById("autoRankRange").textContent = info.label;
+    document.getElementById("autoRankGp").textContent = "クリア後 GP +" + (RANK_GP[info.key] || 100);
+    document.getElementById("autoRankPass").textContent = "2回分パス：¥" + info.price.toLocaleString();
+  });
+  document.getElementById("qImageInput").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); const maxW = 800;
+        let w = img.width, h = img.height; if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        pendingPostImage = c.toDataURL("image/jpeg", 0.72);
+        document.getElementById("qImageStatus").textContent = "添付済";
+        const p = document.getElementById("qImagePreview"); p.src = pendingPostImage; p.style.display = "block";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+  document.getElementById("postQuestForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (state.profile.kycStatus !== "approved") { switchView("viewProfile"); showToast("運営承認完了後に投稿できます"); return; }
+    const title = document.getElementById("qTitle").value.trim(), desc = document.getElementById("qDesc").value.trim(), reward = Number(document.getElementById("qReward").value);
+    const info = getRankInfo(reward); if (!info) { showToast("¥1,000〜¥30,000で入力してください"); return; }
+    const ng = detectNgWord(title + " " + desc);
+    if (ng) {
+      showToast("禁止されている表現（" + ng + "）が含まれています");
+      setRecep("申し訳ありませんが、規約で禁止されている表現が含まれているため、この内容は受理できません。");
+      return;
+    }
+    const pref = document.getElementById("qPref").value;
+    const cityDetail = pref === "オンライン" ? "" : document.getElementById("qCityDetail").value.trim();
+    const initialStatus = REQUIRE_REVIEW ? "open" : "open";
+    state.quests.unshift({
+      id: "q_" + Date.now(), title, rank: info.key, reward,
+      prefecture: pref, cityDetail, area: cityDetail ? (pref + " " + cityDetail) : pref,
+      date: document.getElementById("qDate").value,
+      timeSlot: document.getElementById("qTimeSlot").value, timeDetail: document.getElementById("qTimeDetail").value.trim(),
+      desc, poster: state.profile.nick || "冒険者ゲスト", posterId: state.profile.userId,
+      isDemo: false, status: initialStatus, usedTicketRank: null, image: pendingPostImage
+    });
+    pendingPostImage = ""; document.getElementById("postQuestForm").reset();
+    document.getElementById("qImageInput").value = "";
+    document.getElementById("qImageStatus").textContent = "未選択";
+    document.getElementById("qImagePreview").style.display = "none";
+    document.getElementById("qDate").value = "2026-12-28";
+    saveState(); renderAll(); switchView("viewBoard"); showToast("発注しました！");
+    setRecep("クエストをボードに掲載いたしました。冒険者からの受注をお待ちくださいね。");
+  });
+  document.getElementById("idDocInput").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    state.profile.docName = f.name;
+    document.getElementById("idDocStatus").textContent = "添付済：" + f.name;
+    document.getElementById("clearIdDocBtn").style.display = "inline-block";
+  });
+  document.getElementById("clearIdDocBtn").addEventListener("click", () => {
+    state.profile.docName = "";
+    document.getElementById("idDocInput").value = "";
+    saveState();
+    renderProfile();
+    showToast("書類の添付を解除しました");
+  });
+  document.getElementById("saveProfileBtn").addEventListener("click", () => {
+    const nick = document.getElementById("uNick").value.trim(), realName = document.getElementById("uRealName").value.trim(), address = document.getElementById("uAddress").value.trim();
+    const y = document.getElementById("uBirthY").value, m = document.getElementById("uBirthM").value, d = document.getElementById("uBirthD").value;
+    if (!isValidDate(y, m, d)) { showToast("存在しない日付です（生年月日を確認してください）"); return; }
+    const birth = y + "-" + m + "-" + d;
+    if (!nick || !realName || !address) { showToast("ニックネーム・氏名・住所を入力してください"); return; }
+    if (calcAge(birth) < 18) { state.profile.kycStatus = "unverified"; saveState(); renderAll(); showToast("18歳未満はご利用いただけません"); return; }
+    if (!state.profile.docName) { showToast("本人確認書類を添付してください"); return; }
+    state.profile.nick = nick; state.profile.realName = realName; state.profile.address = address; state.profile.birth = birth;
+    state.profile.docType = document.getElementById("uDocType").value; state.profile.kycStatus = "pending";
+    saveState(); renderAll(); setRecep("書類をお預かりしました。運営確認が完了するまで、もうしばらくお待ちくださいね。"); showToast("運営確認待ちになりました");
+  });
+  document.getElementById("simApproveBtn").addEventListener("click", () => {
+    state.profile.kycStatus = "approved"; saveState(); renderAll();
+    setRecep("運営承認が完了いたしました。クエストの発注・受注をご利用いただけます。"); showToast("運営承認が完了しました！");
+  });
+  document.getElementById("cloudSaveBtn").addEventListener("click", async () => {
+    try { await saveToCloud(); } catch (e) { showToast("クラウド保存に失敗しました"); }
+  });
+  document.getElementById("cloudRestoreBtn").addEventListener("click", async () => {
+    try { await restoreFromCloud(); } catch (e) { showToast("クラウド復帰に失敗しました"); }
+  });
+  document.getElementById("testAddStampBtn").addEventListener("click", () => {
+    addGuildPoints("E");
+    addClearStamp();
+  });
+
+  function setBountyRange(from, to) {
+    document.getElementById("bountyFrom").value = from;
+    document.getElementById("bountyTo").value = to;
+    renderBountyHistory();
+  }
+  document.getElementById("excludeDemoFlag").addEventListener("change", e => {
+    state.excludeDemoBounty = e.target.checked;
+    saveState();
+    renderBountyHistory();
+  });
+  document.getElementById("bountyFrom").addEventListener("change", renderBountyHistory);
+  document.getElementById("bountyTo").addEventListener("change", renderBountyHistory);
+  document.getElementById("bountyThisYearBtn").addEventListener("click", () => {
+    const y = new Date().getFullYear();
+    setBountyRange(y + "-01-01", y + "-12-31");
+  });
+  document.getElementById("bountyThisMonthBtn").addEventListener("click", () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const lastDay = String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, "0");
+    setBountyRange(`${y}-${m}-01`, `${y}-${m}-${lastDay}`);
+  });
+  document.getElementById("bountyAllBtn").addEventListener("click", () => setBountyRange("", ""));
+  document.getElementById("bountyCsvBtn").addEventListener("click", () => {
+    const items = getFilteredClearedQuests();
+    if (items.length === 0) { showToast("出力するクリア履歴がありません"); return; }
+    const header = "クリア日,ランク,タイトル,依頼主,報酬額(円),テストデータ";
+    const rows = items.map(q => {
+      const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      return [q.clearedDate, q.rank, q.title, q.poster, q.reward, q.isDemo ? "はい" : "いいえ"].map(esc).join(",");
+    });
+    const csv = "\uFEFF" + [header, ...rows].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "guild_bounty_history.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSVを出力しました");
+  });
+  document.getElementById("bountyPdfBtn").addEventListener("click", () => {
+    buildPrintSheet();
+    window.print();
+  });
+
+  populatePrefSelect(document.getElementById("filterPref"), true);
+  populatePrefSelect(document.getElementById("qPref"), false);
+  initBirthSelects();
+  document.getElementById("qDate").value = "2026-12-28";
+  renderAll();
+})();
+</script>
+</body>
+</html>
