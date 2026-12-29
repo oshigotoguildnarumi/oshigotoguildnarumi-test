@@ -267,7 +267,17 @@
     font-size: 0.8rem; font-weight: 800; margin-bottom: 10px;
   }
 
-  /* ギルドポイント・称号ボックス */
+  /* 冒険者ID・ギルドポイント・称号ボックス */
+  .adv-id-banner {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #2e1a0e; color: #fae8be; border: 1.5px solid var(--gold);
+    border-radius: 10px; padding: 7px 12px; margin-bottom: 10px;
+    font-size: 0.78rem; font-weight: 800;
+  }
+  .adv-id-code {
+    font-family: monospace; font-size: 0.96rem; font-weight: 900;
+    color: var(--gold-light); letter-spacing: 0.06em;
+  }
   .adv-title-box {
     background: linear-gradient(135deg, rgba(255,248,230,0.85), rgba(223,193,150,0.75));
     border: 2px solid var(--gold); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
@@ -504,7 +514,7 @@
 
   <!-- テスト公開中バナー -->
   <div class="beta-banner" role="note">
-    <strong>🧪 テスト公開（デモ版）</strong>：入力内容・書類名・パス残高・GPはこの端末のブラウザ内（localStorage）で動作し、Firebase設定時はニックネーム＋パスワードでクラウド同期できます。本物の本人確認書類は添付しないでください。
+    <strong>🧪 テスト公開（デモ版）</strong>：入力内容・パス残高・GPはこの端末のブラウザ内（localStorage）で動作し、ニックネーム＋パスワードでクラウド同期できます。テスト中は本物の本人確認書類は添付しないでください。
   </div>
 
   <!-- 受付嬢バー -->
@@ -639,6 +649,10 @@
   <section id="viewProfile" class="view-section">
     <div class="parchment-panel">
       <h2 class="panel-title">🪪 冒険者登録カード・本人確認</h2>
+      <div class="adv-id-banner">
+        <span>冒険者ナンバー</span>
+        <span id="advIdDisplay" class="adv-id-code">未発行（クラウド保存時に自動採番）</span>
+      </div>
       <div id="advTitleBox" class="adv-title-box"></div>
       <div id="profileVerifyStatus" style="margin-bottom:8px;"></div>
       <div class="form-group">
@@ -668,20 +682,20 @@
           <option value="マイナンバーカード">マイナンバーカード</option>
         </select>
         <input type="file" id="idDocInput" class="file-hidden" accept="image/*">
-        <label for="idDocInput" class="file-btn">📎 書類画像を添付</label>
+        <label for="idDocInput" class="file-btn">📎 書類画像を添付（自動軽量化）</label>
         <span id="idDocStatus" class="hint-text" style="margin-left:6px;">未添付</span>
         <button type="button" id="clearIdDocBtn" class="btn-secondary" style="padding:3px 8px; font-size:0.7rem; margin-left:6px; display:none;">解除</button>
-        <div class="hint-text">※提出後「運営確認待ち」となり、運営承認後にサービスをご利用いただけます。</div>
+        <img id="idDocPreview" class="preview-img" style="display:none;" alt="書類プレビュー">
+        <div class="hint-text">※提出後、下の「クラウドに保存」で運営へ送信されます（運営確認完了後に画像は自動削除されます）。</div>
       </div>
-      <button type="button" id="saveProfileBtn" class="btn-gold">📨 登録して運営確認へ提出</button>
-      <button type="button" id="simApproveBtn" class="btn-success" style="width:100%; margin-top:8px; display:none;">🛡️ テスト用：運営承認を実行する</button>
+      <button type="button" id="saveProfileBtn" class="btn-gold">📨 登録内容を保存して運営確認へ提出</button>
     </div>
 
     <!-- クラウド同期・別端末復帰（Firebase Firestore） -->
     <div id="cloudSyncSection" class="parchment-panel">
-      <h2 class="panel-title">☁️ クラウド同期・別端末復帰（試作）</h2>
+      <h2 class="panel-title">☁️ クラウド同期・運営提出・別端末復帰</h2>
       <div class="hint-text" style="margin-bottom:8px;">
-        ニックネーム＋パスワードでパス残高・スタンプ・GP・クリア履歴をクラウドへ保存／復帰できます（決済は未連携・試作用）。
+        ニックネーム＋パスワードで冒険者IDの発行・本人確認の運営提出・承認状況の反映・別端末復帰が行えます。
       </div>
       <div id="cloudStatusBox" class="sync-status-box">状態：Firebase設定を確認中…</div>
       <div class="form-row-2">
@@ -695,8 +709,8 @@
         </div>
       </div>
       <div class="sync-btn-row">
-        <button type="button" id="cloudSaveBtn" class="btn-gold">☁️ クラウドに保存</button>
-        <button type="button" id="cloudRestoreBtn" class="btn-secondary">📥 別端末から復帰</button>
+        <button type="button" id="cloudSaveBtn" class="btn-gold">☁️ クラウドに保存・提出</button>
+        <button type="button" id="cloudRestoreBtn" class="btn-secondary">📥 最新状態を取得・復帰</button>
       </div>
     </div>
 
@@ -814,17 +828,20 @@
 <div id="toast" class="toast"></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const SDK_BASE = ["https://", "www.", "gstatic.com", "/firebasejs/10.14.1/"].join("");
+const { initializeApp } = await import(SDK_BASE + "firebase-app.js");
+const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_BASE + "firebase-firestore.js");
 
 (function() {
   const REQUIRE_REVIEW = false;
 
+  const PID = "oshigotoguildnarumi-58a19";
+  // ※ここはFirebaseコンソールからコピーした正しいapiKeyを入れてください
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCFQoL2_bX0o_7j_9Ge0GnaGFItBY5vBD4",
-    authDomain: "oshigotoguildnarumi-58a19.firebaseapp.com",
-    projectId: "oshigotoguildnarumi-58a19",
-    storageBucket: "oshigotoguildnarumi-58a19.firebasestorage.app",
+    authDomain: PID + ".firebaseapp.com",
+    projectId: PID,
+    storageBucket: PID + ".firebasestorage.app",
     messagingSenderId: "726915516942",
     appId: "1:726915516942:web:0d07231c93d27c51d70a5f"
   };
@@ -918,6 +935,10 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     return encodeURIComponent(clean);
   }
 
+  function formatAdventurerId(num) {
+    return "ID" + String(num).padStart(7, "0");
+  }
+
   function randomHex(bytesLen = 16) {
     const arr = new Uint8Array(bytesLen);
     crypto.getRandomValues(arr);
@@ -970,7 +991,7 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 
   function loadState() {
     const fallback = {
-      profile: { userId: "", nick: "冒険者ゲスト", realName: "", address: "", birth: "1990-01-01", docType: "運転免許証", docName: "", kycStatus: "unverified" },
+      profile: { userId: "", adventurerId: "", nick: "冒険者ゲスト", realName: "", address: "", birth: "1990-01-01", docType: "運転免許証", docName: "", docImage: "", kycStatus: "unverified" },
       tickets: { E: 2, D: 0, C: 0, B: 0, A: 0, S: 0 },
       refundMonth: "",
       refundUsed: 0,
@@ -1275,19 +1296,39 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     }
   }
 
+  async function allocateAdventurerId() {
+    const counterRef = doc(db, "guild_meta", "counters");
+    const assignedNum = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(counterRef);
+      if (!snap.exists()) {
+        tx.set(counterRef, { nextAdvNum: 1002 });
+        return 1001;
+      }
+      const cur = Number(snap.data().nextAdvNum) || 1001;
+      tx.update(counterRef, { nextAdvNum: cur + 1 });
+      return cur;
+    });
+    return formatAdventurerId(assignedNum);
+  }
+
   function exportSyncPayload() {
     const safeQuests = (state.quests || []).map(q => Object.assign({}, q, { image: "" }));
+    const prof = {
+      userId: state.profile.userId,
+      adventurerId: state.profile.adventurerId || "",
+      nick: state.profile.nick,
+      realName: state.profile.realName,
+      address: state.profile.address,
+      birth: state.profile.birth,
+      docType: state.profile.docType,
+      docName: state.profile.docName,
+      kycStatus: state.profile.kycStatus
+    };
+    if (state.profile.kycStatus !== "approved" && state.profile.docImage && state.profile.docImage.startsWith("data:image/")) {
+      prof.docImage = state.profile.docImage;
+    }
     return {
-      profile: {
-        userId: state.profile.userId,
-        nick: state.profile.nick,
-        realName: state.profile.realName,
-        address: state.profile.address,
-        birth: state.profile.birth,
-        docType: state.profile.docType,
-        docName: state.profile.docName,
-        kycStatus: state.profile.kycStatus
-      },
+      profile: prof,
       tickets: state.tickets,
       refundMonth: state.refundMonth,
       refundUsed: state.refundUsed,
@@ -1323,6 +1364,19 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
         }
         salt = existing.salt;
       }
+      const cloudKyc = existing.payload?.profile?.kycStatus;
+      if (cloudKyc === "approved" && state.profile.kycStatus !== "approved") {
+        state.profile.kycStatus = "approved";
+        state.profile.docImage = "";
+      }
+      const cloudAdvId = existing.adventurerId || existing.payload?.profile?.adventurerId;
+      if (cloudAdvId && !state.profile.adventurerId) {
+        state.profile.adventurerId = cloudAdvId;
+      }
+    }
+
+    if (!state.profile.adventurerId) {
+      state.profile.adventurerId = await allocateAdventurerId();
     }
 
     const passwordHash = await hashPassword(pass, salt);
@@ -1332,6 +1386,7 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 
     await setDoc(ref, {
       nick,
+      adventurerId: state.profile.adventurerId,
       salt,
       passwordHash,
       updatedAt: nowStr,
@@ -1340,8 +1395,8 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 
     saveState();
     renderAll();
-    showToast("クラウドに保存しました！");
-    setRecep("冒険者データをクラウドへお預かりしました。別端末でも復帰できますよ。");
+    showToast("クラウドに保存しました！（" + state.profile.adventurerId + "）");
+    setRecep("冒険者データをクラウドへお預かりしました。あなたの冒険者ナンバーは " + state.profile.adventurerId + " です。");
   }
 
   async function restoreFromCloud() {
@@ -1372,12 +1427,21 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
       return;
     }
 
-    const ok = confirm("この端末の現在データをクラウドのデータで上書き復帰しますか？");
+    const ok = confirm("クラウドの最新状態でこの端末のデータを更新しますか？");
     if (!ok) return;
 
     const p = data.payload;
+    const advId = data.adventurerId || p.profile?.adventurerId || state.profile.adventurerId || "";
+    const restoredProfile = Object.assign({}, state.profile, p.profile || {}, {
+      nick,
+      adventurerId: advId
+    });
+    if (restoredProfile.kycStatus === "approved") {
+      restoredProfile.docImage = "";
+    }
+
     state = Object.assign({}, state, {
-      profile: Object.assign({}, state.profile, p.profile || {}, { nick }),
+      profile: restoredProfile,
       tickets: Object.assign({}, state.tickets, p.tickets || {}),
       refundMonth: p.refundMonth || currentMonthKey,
       refundUsed: typeof p.refundUsed === "number" ? p.refundUsed : 0,
@@ -1391,8 +1455,8 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     saveState();
     initBirthSelects();
     renderAll();
-    showToast("クラウドから復帰しました！");
-    setRecep("おかえりなさいませ！ クラウドから冒険者データを復帰いたしました。");
+    showToast("最新状態を取得・復帰しました！");
+    setRecep("おかえりなさいませ！ 最新の冒険者データを反映いたしました。");
   }
 
   function getFilteredClearedQuests() {
@@ -1477,6 +1541,7 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
       <div class="print-head">
         <h1 class="print-title">お仕事ギルドクエスト クリア報酬・バウンティ明細書</h1>
         <div class="print-meta">
+          <span>冒険者ID：${escapeHtml(state.profile.adventurerId || "未発行")}</span>
           <span>冒険者名：${escapeHtml(state.profile.nick || "未設定")}</span>
           <span>対象期間：${escapeHtml(from)} 〜 ${escapeHtml(to)}</span>
           <span>テストデータ除外：${state.excludeDemoBounty ? "あり" : "なし"}</span>
@@ -1504,6 +1569,11 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
   }
 
   function renderProfile() {
+    const idDisp = document.getElementById("advIdDisplay");
+    if (idDisp) {
+      idDisp.textContent = state.profile.adventurerId || "未発行（クラウド保存時に自動採番）";
+    }
+
     const tInfo = getAdvTitleInfo(state.gp || 0);
     const nextMax = tInfo.max === Infinity ? null : tInfo.max + 1;
     const progressPct = nextMax
@@ -1528,19 +1598,26 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     document.getElementById("idDocStatus").textContent = state.profile.docName ? "添付済：" + state.profile.docName : "未添付";
     document.getElementById("clearIdDocBtn").style.display = state.profile.docName ? "inline-block" : "none";
 
-    const vEl = document.getElementById("profileVerifyStatus"), pEl = document.getElementById("postVerifyNotice"), appBtn = document.getElementById("simApproveBtn");
+    const docPrev = document.getElementById("idDocPreview");
+    if (docPrev) {
+      if (state.profile.docImage && state.profile.docImage.startsWith("data:image/")) {
+        docPrev.src = state.profile.docImage;
+        docPrev.style.display = "block";
+      } else {
+        docPrev.style.display = "none";
+      }
+    }
+
+    const vEl = document.getElementById("profileVerifyStatus"), pEl = document.getElementById("postVerifyNotice");
     if (state.profile.kycStatus === "approved") {
       vEl.innerHTML = '<span class="verify-badge verify-ok">✅ 運営承認済（サービス利用可能）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-ok">✅ 投稿可能です</span>';
-      appBtn.style.display = "none";
     } else if (state.profile.kycStatus === "pending") {
-      vEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営確認待ち（承認後に利用可能）</span>';
+      vEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営確認待ち（「クラウドに保存・提出」後に運営が審査します）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営承認待ちのため投稿できません</span>';
-      appBtn.style.display = "block";
     } else {
       vEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 未登録（書類提出・承認が必要）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 冒険者カードで登録・承認後に投稿できます</span>';
-      appBtn.style.display = "none";
     }
 
     document.getElementById("stampCycleNum").textContent = state.stamp.cycle;
@@ -1653,7 +1730,7 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     } else if (tab === "privacy") {
       body.innerHTML = `
         <h4>1. 取得する情報</h4>
-        <p>ニックネーム、氏名、住所、生年月日、連絡先、本人確認書類画像（※本番では確認完了後に速やかに削除し「確認済み」状態のみ保持）、投稿内容・添付画像。</p>
+        <p>ニックネーム、氏名、住所、生年月日、連絡先、本人確認書類画像（※確認完了後に速やかに削除し「確認済み」状態のみ保持）、投稿内容・添付画像。</p>
         <h4>2. 利用目的</h4>
         <p>本人確認・年齢確認、ギルドパスおよびクリアスタンプ管理、闇バイト・なりすまし・不正利用防止、お問い合わせ対応のため。</p>
         <h4>3. 第三者提供・安全管理</h4>
@@ -1758,12 +1835,26 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
   });
   document.getElementById("idDocInput").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
-    state.profile.docName = f.name;
-    document.getElementById("idDocStatus").textContent = "添付済：" + f.name;
-    document.getElementById("clearIdDocBtn").style.display = "inline-block";
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); const maxW = 800;
+        let w = img.width, h = img.height; if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        state.profile.docImage = c.toDataURL("image/jpeg", 0.72);
+        state.profile.docName = f.name;
+        saveState();
+        renderProfile();
+        showToast("書類画像を読み込みました（登録後にクラウド保存で提出されます）");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(f);
   });
   document.getElementById("clearIdDocBtn").addEventListener("click", () => {
     state.profile.docName = "";
+    state.profile.docImage = "";
     document.getElementById("idDocInput").value = "";
     saveState();
     renderProfile();
@@ -1776,20 +1867,20 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
     const birth = y + "-" + m + "-" + d;
     if (!nick || !realName || !address) { showToast("ニックネーム・氏名・住所を入力してください"); return; }
     if (calcAge(birth) < 18) { state.profile.kycStatus = "unverified"; saveState(); renderAll(); showToast("18歳未満はご利用いただけません"); return; }
-    if (!state.profile.docName) { showToast("本人確認書類を添付してください"); return; }
+    if (!state.profile.docName || !state.profile.docImage) { showToast("本人確認書類の画像を添付してください"); return; }
     state.profile.nick = nick; state.profile.realName = realName; state.profile.address = address; state.profile.birth = birth;
     state.profile.docType = document.getElementById("uDocType").value; state.profile.kycStatus = "pending";
-    saveState(); renderAll(); setRecep("書類をお預かりしました。運営確認が完了するまで、もうしばらくお待ちくださいね。"); showToast("運営確認待ちになりました");
-  });
-  document.getElementById("simApproveBtn").addEventListener("click", () => {
-    state.profile.kycStatus = "approved"; saveState(); renderAll();
-    setRecep("運営承認が完了いたしました。クエストの発注・受注をご利用いただけます。"); showToast("運営承認が完了しました！");
+    document.getElementById("syncNick").value = nick;
+    saveState(); renderAll();
+    setRecep("書類をお預かりしました。続けて下の「クラウドに保存・提出」を押して運営へ送信してくださいね。");
+    showToast("保存しました！続けて「クラウドに保存・提出」を押してください");
+    jumpToProfileSection("cloudSyncSection");
   });
   document.getElementById("cloudSaveBtn").addEventListener("click", async () => {
-    try { await saveToCloud(); } catch (e) { showToast("クラウド保存に失敗しました"); }
+    try { await saveToCloud(); } catch (e) { showToast("クラウド保存に失敗しました：" + (e.message || "")); }
   });
   document.getElementById("cloudRestoreBtn").addEventListener("click", async () => {
-    try { await restoreFromCloud(); } catch (e) { showToast("クラウド復帰に失敗しました"); }
+    try { await restoreFromCloud(); } catch (e) { showToast("クラウド復帰に失敗しました：" + (e.message || "")); }
   });
   document.getElementById("testAddStampBtn").addEventListener("click", () => {
     addGuildPoints("E");
@@ -1852,3 +1943,4 @@ import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/fireb
 </script>
 </body>
 </html>
+
