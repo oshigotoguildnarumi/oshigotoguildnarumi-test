@@ -1497,6 +1497,14 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
         changed = true;
       }
 
+
+      if (data.payload?.tickets && data.updatedAt && data.updatedAt > (state.lastSyncedAt || "")) {
+        state.tickets = Object.assign({}, state.tickets, data.payload.tickets);
+        state.lastSyncedAt = data.updatedAt;
+        changed = true;
+      }
+
+
       if (cloudKyc !== state.profile.kycStatus) {
         const prev = state.profile.kycStatus;
         state.profile.kycStatus = cloudKyc;
