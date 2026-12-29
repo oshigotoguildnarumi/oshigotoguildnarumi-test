@@ -645,19 +645,23 @@
     </div>
   </section>
 
-  <!-- VIEW 3: PROFILE / STAMPS -->
+   <!-- VIEW 3: PROFILE / STAMPS -->
   <section id="viewProfile" class="view-section">
     <div class="parchment-panel">
       <h2 class="panel-title">🪪 冒険者登録カード・本人確認</h2>
       <div class="adv-id-banner">
         <span>冒険者ナンバー</span>
-        <span id="advIdDisplay" class="adv-id-code">未発行（クラウド保存時に自動採番）</span>
+        <span id="advIdDisplay" class="adv-id-code">未発行（提出時に自動採番）</span>
       </div>
       <div id="advTitleBox" class="adv-title-box"></div>
-      <div id="profileVerifyStatus" style="margin-bottom:8px;"></div>
+      <div id="profileVerifyStatus" style="margin-bottom:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
       <div class="form-group">
-        <label class="form-label" for="uNick">ニックネーム（表示名）*</label>
+        <label class="form-label" for="uNick">ニックネーム（表示名・ログインID兼用）*</label>
         <input type="text" id="uNick" class="form-input" placeholder="例：冒険者タクミ" maxlength="20">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="uPass">アカウントパスワード（6文字以上・別端末復帰にも使用）*</label>
+        <input type="password" id="uPass" class="form-input" placeholder="••••••" autocomplete="new-password">
       </div>
       <div class="form-group">
         <label class="form-label" for="uRealName">氏名（本名・運営確認用）*</label>
@@ -686,33 +690,37 @@
         <span id="idDocStatus" class="hint-text" style="margin-left:6px;">未添付</span>
         <button type="button" id="clearIdDocBtn" class="btn-secondary" style="padding:3px 8px; font-size:0.7rem; margin-left:6px; display:none;">解除</button>
         <img id="idDocPreview" class="preview-img" style="display:none;" alt="書類プレビュー">
-        <div class="hint-text">※提出後、下の「クラウドに保存」で運営へ送信されます（運営確認完了後に画像は自動削除されます）。</div>
+        <div class="hint-text">※下のボタンを押すとそのまま運営へ提出されます（運営確認完了後に画像は自動削除されます）。</div>
       </div>
-      <button type="button" id="saveProfileBtn" class="btn-gold">📨 登録内容を保存して運営確認へ提出</button>
+      <button type="button" id="saveProfileBtn" class="btn-gold">📨 登録して運営確認へ提出する</button>
+      <button type="button" id="checkApprovalBtn" class="btn-secondary" style="width:100%; margin-top:8px; display:none;">🔄 運営の審査状況を今すぐ確認する</button>
     </div>
 
     <!-- クラウド同期・別端末復帰（Firebase Firestore） -->
     <div id="cloudSyncSection" class="parchment-panel">
-      <h2 class="panel-title">☁️ クラウド同期・運営提出・別端末復帰</h2>
+      <h2 class="panel-title">☁️ 別端末からのデータ引き継ぎ（復帰）・手動保存</h2>
       <div class="hint-text" style="margin-bottom:8px;">
-        ニックネーム＋パスワードで冒険者IDの発行・本人確認の運営提出・承認状況の反映・別端末復帰が行えます。
+        機種変更や別端末でログインする際は、登録済みのニックネームとパスワードを入力して「別端末から復帰」を押してください。
       </div>
       <div id="cloudStatusBox" class="sync-status-box">状態：Firebase設定を確認中…</div>
       <div class="form-row-2">
         <div class="form-group">
-          <label class="form-label" for="syncNick">復帰用ニックネーム *</label>
-          <input type="text" id="syncNick" class="form-input" placeholder="冒険者カードと同一推奨" maxlength="20">
+          <label class="form-label" for="syncNick">登録ニックネーム *</label>
+          <input type="text" id="syncNick" class="form-input" placeholder="登録済みのニックネーム" maxlength="20">
         </div>
         <div class="form-group">
-          <label class="form-label" for="syncPass">復帰用パスワード（6文字以上）*</label>
+          <label class="form-label" for="syncPass">パスワード（6文字以上）*</label>
           <input type="password" id="syncPass" class="form-input" placeholder="••••••" autocomplete="current-password">
         </div>
       </div>
       <div class="sync-btn-row">
-        <button type="button" id="cloudSaveBtn" class="btn-gold">☁️ クラウドに保存・提出</button>
-        <button type="button" id="cloudRestoreBtn" class="btn-secondary">📥 最新状態を取得・復帰</button>
+        <button type="button" id="cloudSaveBtn" class="btn-secondary">☁️ 最新プレイ状況を保存</button>
+        <button type="button" id="cloudRestoreBtn" class="btn-gold">📥 別端末からデータを復帰</button>
       </div>
     </div>
+
+
+
 
     <!-- スタンプ帳 -->
     <div id="stampSection" class="parchment-panel">
@@ -838,7 +846,7 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
   const PID = "oshigotoguildnarumi-58a19";
   // ※ここはFirebaseコンソールからコピーした正しいapiKeyを入れてください
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCFQoL2_bX0o_7j_9Ge0GnaGFItBY5vBD4",
+    apiKey: "AIzaSyCFQoL2_bXOo_7j_9Ge0GnaGFItBY5vBD4",
     authDomain: PID + ".firebaseapp.com",
     projectId: PID,
     storageBucket: PID + ".firebasestorage.app",
@@ -1291,8 +1299,8 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
       el.innerHTML = "✅ Firebase接続OK（Firestore: guild_accounts） ／ " + escapeHtml(syncText);
     }
     const syncNickEl = document.getElementById("syncNick");
-    if (syncNickEl && !syncNickEl.value) {
-      syncNickEl.value = state.profile.nick || "";
+    if (syncNickEl && !syncNickEl.value && state.profile.nick && state.profile.nick !== "冒険者ゲスト") {
+      syncNickEl.value = state.profile.nick;
     }
   }
 
@@ -1339,16 +1347,10 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
     };
   }
 
-  async function saveToCloud() {
+  async function syncAccountToCloud(nick, pass, isKycSubmit = false) {
     if (!cloudReady || !db) {
-      showToast("先にFIREBASE_CONFIGを設定してください");
-      return;
+      throw new Error("Firebaseが未接続です");
     }
-    const nick = document.getElementById("syncNick").value.trim();
-    const pass = document.getElementById("syncPass").value;
-    if (!nick) { showToast("ニックネームを入力してください"); return; }
-    if (pass.length < 6) { showToast("パスワードは6文字以上で入力してください"); return; }
-
     const docId = toNickDocId(nick);
     const ref = doc(db, "guild_accounts", docId);
     const snap = await getDoc(ref);
@@ -1359,13 +1361,12 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
       if (existing.salt && existing.passwordHash) {
         const checkHash = await hashPassword(pass, existing.salt);
         if (checkHash !== existing.passwordHash) {
-          showToast("パスワードが一致しません（別人のアカウントの可能性）");
-          return;
+          throw new Error("パスワードが一致しません（すでに使われているニックネームか、パスワード違いです）");
         }
         salt = existing.salt;
       }
       const cloudKyc = existing.payload?.profile?.kycStatus;
-      if (cloudKyc === "approved" && state.profile.kycStatus !== "approved") {
+      if (!isKycSubmit && cloudKyc === "approved" && state.profile.kycStatus !== "approved") {
         state.profile.kycStatus = "approved";
         state.profile.docImage = "";
       }
@@ -1393,10 +1394,24 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
       payload: exportSyncPayload()
     });
 
+    const syncNickEl = document.getElementById("syncNick");
+    const syncPassEl = document.getElementById("syncPass");
+    if (syncNickEl) syncNickEl.value = nick;
+    if (syncPassEl) syncPassEl.value = pass;
+
     saveState();
     renderAll();
-    showToast("クラウドに保存しました！（" + state.profile.adventurerId + "）");
-    setRecep("冒険者データをクラウドへお預かりしました。あなたの冒険者ナンバーは " + state.profile.adventurerId + " です。");
+  }
+
+  async function saveToCloud() {
+    const nick = document.getElementById("syncNick").value.trim();
+    const pass = document.getElementById("syncPass").value;
+    if (!nick) { showToast("ニックネームを入力してください"); return; }
+    if (pass.length < 6) { showToast("パスワードは6文字以上で入力してください"); return; }
+
+    await syncAccountToCloud(nick, pass, false);
+    showToast("最新プレイ状況をクラウドに保存しました！");
+    setRecep("冒険者データをクラウドへ保存いたしました。");
   }
 
   async function restoreFromCloud() {
@@ -1455,8 +1470,63 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
     saveState();
     initBirthSelects();
     renderAll();
-    showToast("最新状態を取得・復帰しました！");
+    showToast("別端末からのデータ復帰が完了しました！");
     setRecep("おかえりなさいませ！ 最新の冒険者データを反映いたしました。");
+  }
+
+  async function autoCheckApprovalStatus(isManual = false) {
+    if (!cloudReady || !db) return;
+    const nick = (state.profile.nick || "").trim();
+    if (!nick || nick === "冒険者ゲスト") return;
+    if (!isManual && !state.lastSyncedAt && state.profile.kycStatus === "unverified") return;
+
+    try {
+      const ref = doc(db, "guild_accounts", toNickDocId(nick));
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        if (isManual) showToast("クラウド上に提出データが見つかりません");
+        return;
+      }
+      const data = snap.data();
+      const cloudKyc = data.payload?.profile?.kycStatus || "unverified";
+      const cloudAdvId = data.adventurerId || data.payload?.profile?.adventurerId || "";
+      let changed = false;
+
+      if (cloudAdvId && cloudAdvId !== state.profile.adventurerId) {
+        state.profile.adventurerId = cloudAdvId;
+        changed = true;
+      }
+
+      if (cloudKyc !== state.profile.kycStatus) {
+        const prev = state.profile.kycStatus;
+        state.profile.kycStatus = cloudKyc;
+        if (cloudKyc === "approved") {
+          state.profile.docImage = "";
+          showToast("🎉 運営承認が完了しました！サービスをご利用いただけます");
+          setRecep("おめでとうございます！運営による本人確認が承認されました。クエストの発注・受注がご利用いただけます！");
+        } else if (prev === "pending" && cloudKyc === "unverified") {
+          state.profile.docImage = "";
+          showToast("⚠️ 提出書類が却下されました。内容を確認して再提出してください");
+          setRecep("提出された書類が差し戻し（却下）となりました。入力内容と書類画像をご確認のうえ、再度ご提出ください。");
+        }
+        changed = true;
+      } else if (isManual) {
+        if (cloudKyc === "pending") {
+          showToast("現在も「運営確認待ち」です。承認まで今しばらくお待ちください");
+        } else if (cloudKyc === "approved") {
+          showToast("すでに運営承認済みです！");
+        } else {
+          showToast("現在のステータス：未登録（書類をご提出ください）");
+        }
+      }
+
+      if (changed) {
+        saveState();
+        renderAll();
+      }
+    } catch (e) {
+      if (isManual) showToast("状況の確認に失敗しました：" + (e.message || ""));
+    }
   }
 
   function getFilteredClearedQuests() {
@@ -1571,7 +1641,7 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
   function renderProfile() {
     const idDisp = document.getElementById("advIdDisplay");
     if (idDisp) {
-      idDisp.textContent = state.profile.adventurerId || "未発行（クラウド保存時に自動採番）";
+      idDisp.textContent = state.profile.adventurerId || "未発行（提出時に自動採番）";
     }
 
     const tInfo = getAdvTitleInfo(state.gp || 0);
@@ -1608,16 +1678,21 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
       }
     }
 
-    const vEl = document.getElementById("profileVerifyStatus"), pEl = document.getElementById("postVerifyNotice");
+    const vEl = document.getElementById("profileVerifyStatus");
+    const pEl = document.getElementById("postVerifyNotice");
+    const checkBtn = document.getElementById("checkApprovalBtn");
     if (state.profile.kycStatus === "approved") {
       vEl.innerHTML = '<span class="verify-badge verify-ok">✅ 運営承認済（サービス利用可能）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-ok">✅ 投稿可能です</span>';
+      if (checkBtn) checkBtn.style.display = "none";
     } else if (state.profile.kycStatus === "pending") {
-      vEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営確認待ち（「クラウドに保存・提出」後に運営が審査します）</span>';
+      vEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営確認待ち（審査完了後に自動で反映されます）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-wait">⏳ 運営承認待ちのため投稿できません</span>';
+      if (checkBtn) checkBtn.style.display = "block";
     } else {
       vEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 未登録（書類提出・承認が必要）</span>';
       pEl.innerHTML = '<span class="verify-badge verify-ng">⚠️ 冒険者カードで登録・承認後に投稿できます</span>';
+      if (checkBtn) checkBtn.style.display = "none";
     }
 
     document.getElementById("stampCycleNum").textContent = state.stamp.cycle;
@@ -1689,6 +1764,9 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
     document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
     document.getElementById(id).classList.add("active");
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+    if (id === "viewProfile") {
+      autoCheckApprovalStatus(false);
+    }
   }
 
   function jumpToProfileSection(sectionId) {
@@ -1846,7 +1924,7 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
         state.profile.docName = f.name;
         saveState();
         renderProfile();
-        showToast("書類画像を読み込みました（登録後にクラウド保存で提出されます）");
+        showToast("書類画像を読み込みました");
       };
       img.src = ev.target.result;
     };
@@ -1860,22 +1938,45 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
     renderProfile();
     showToast("書類の添付を解除しました");
   });
-  document.getElementById("saveProfileBtn").addEventListener("click", () => {
-    const nick = document.getElementById("uNick").value.trim(), realName = document.getElementById("uRealName").value.trim(), address = document.getElementById("uAddress").value.trim();
+  document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+    const nick = document.getElementById("uNick").value.trim();
+    const pass = document.getElementById("uPass").value;
+    const realName = document.getElementById("uRealName").value.trim();
+    const address = document.getElementById("uAddress").value.trim();
     const y = document.getElementById("uBirthY").value, m = document.getElementById("uBirthM").value, d = document.getElementById("uBirthD").value;
+
     if (!isValidDate(y, m, d)) { showToast("存在しない日付です（生年月日を確認してください）"); return; }
     const birth = y + "-" + m + "-" + d;
-    if (!nick || !realName || !address) { showToast("ニックネーム・氏名・住所を入力してください"); return; }
+    if (!nick || nick === "冒険者ゲスト") { showToast("有効なニックネームを入力してください"); return; }
+    if (pass.length < 6) { showToast("アカウントパスワードを6文字以上で入力してください"); return; }
+    if (!realName || !address) { showToast("氏名・住所を入力してください"); return; }
     if (calcAge(birth) < 18) { state.profile.kycStatus = "unverified"; saveState(); renderAll(); showToast("18歳未満はご利用いただけません"); return; }
     if (!state.profile.docName || !state.profile.docImage) { showToast("本人確認書類の画像を添付してください"); return; }
-    state.profile.nick = nick; state.profile.realName = realName; state.profile.address = address; state.profile.birth = birth;
-    state.profile.docType = document.getElementById("uDocType").value; state.profile.kycStatus = "pending";
-    document.getElementById("syncNick").value = nick;
-    saveState(); renderAll();
-    setRecep("書類をお預かりしました。続けて下の「クラウドに保存・提出」を押して運営へ送信してくださいね。");
-    showToast("保存しました！続けて「クラウドに保存・提出」を押してください");
-    jumpToProfileSection("cloudSyncSection");
+
+    state.profile.nick = nick;
+    state.profile.realName = realName;
+    state.profile.address = address;
+    state.profile.birth = birth;
+    state.profile.docType = document.getElementById("uDocType").value;
+    state.profile.kycStatus = "pending";
+    saveState();
+    renderAll();
+
+    const btn = document.getElementById("saveProfileBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ 運営へ送信中…";
+    try {
+      await syncAccountToCloud(nick, pass, true);
+      setRecep("書類の提出が完了いたしました（冒険者ID：" + state.profile.adventurerId + "）。運営の確認が完了すると自動的に反映されますので、しばらくお待ちくださいね。");
+      showToast("📨 運営への提出が完了しました！（" + state.profile.adventurerId + "）");
+    } catch (e) {
+      showToast("クラウド提出に失敗しました：" + (e.message || ""));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "📨 登録して運営確認へ提出する";
+    }
   });
+  document.getElementById("checkApprovalBtn").addEventListener("click", () => autoCheckApprovalStatus(true));
   document.getElementById("cloudSaveBtn").addEventListener("click", async () => {
     try { await saveToCloud(); } catch (e) { showToast("クラウド保存に失敗しました：" + (e.message || "")); }
   });
@@ -1939,8 +2040,10 @@ const { getFirestore, doc, getDoc, setDoc, runTransaction } = await import(SDK_B
   initBirthSelects();
   document.getElementById("qDate").value = "2026-12-28";
   renderAll();
+  autoCheckApprovalStatus(false);
 })();
 </script>
 </body>
 </html>
 
+ 
